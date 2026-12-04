@@ -9,6 +9,7 @@
   color-scheme: light;
   --surface-layer-weak: #fafafa;
   --surface-layer-strong: #f4f4f5;
+  --surface-layer-off-white: #d8e2eb;   /* Figma Surface/layer-off-white */
   --surface-background: #ffffff;
   --surface-foreground: #000000;
   --surface-foreground-hover: #262626;
@@ -656,7 +657,8 @@ html:has(.dscrim, .scrim, .pv-scrim) { overflow: hidden; }
 .field__hint--acct { padding-left: 4px; }
 .field__note { padding-left: 4px; font-size: 12px; line-height: 16px; color: var(--text-label-light); }   /* Input hint (.Hint Text) */
 .acct__ro { display: flex; flex-direction: column; gap: 16px; }   /* username-field */
-.acct__ro-val { display: flex; flex-direction: column; gap: 2px; }
+.acct__ro-val { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }   /* Figma 855:34879: value then hint, 8 apart */
+.acct__ro > .field__label { padding-left: 4px; }   /* input-label: 4px left, as the value */
 .acct__value { display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; font-size: 16px; line-height: 20px; color: var(--text-body-dark); }   /* Label/L1 + Icons Small/Lock */
 .acct__value svg { color: var(--icon-secondary, #71717a); flex: none; }
 .acct__hint { margin: 0; font-size: 12px; line-height: 16px; color: var(--text-body-light); }   /* Body/P3 */
@@ -926,13 +928,14 @@ select.field__input { padding-right: 48px; cursor: pointer; }
 .cp-table .lrow:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--border-highlight); }
 .cp-tag { font-size: 10px; line-height: 12px; font-weight: 600; letter-spacing: .04em; padding: 3px 6px; border-radius: 4px; background: #fffbeb; border: 1px solid #f7db17; color: #8c6d0c; }
 @media (max-width: 900px) { .cp-table .cp-r, .cp-table .cp-u { display: none !important; } .cp-table .lrow, .cp-table .lhead { min-width: 0; padding-left: 16px; padding-right: 16px; } }
-.dkv--jur { height: 200px; background: var(--surface-layer-strong); border-bottom: 1px solid var(--border-very-subtle); }
+.dkv--jur { height: 158px; background: linear-gradient(90deg, var(--surface-layer-strong) 0%, var(--surface-layer-off-white) 100%); border-bottom: 1px solid var(--border-very-subtle); }   /* Figma Compliance Detail View/Key Visual 1114:49405 (3 Dec): 158 tall, padding 16/32, gradient layer-strong to layer-off-white */
 .dkv--jur::after { display: none; }
-.dkv--jur .dkv__txt { right: 214px; }
+.dkv--jur .dkv__txt { right: 161px; bottom: 16px; }
 .dkv--jur .dkv__txt h2 { color: var(--text-heading); }
 .dkv--jur .dkv__studio { color: var(--text-body-light); letter-spacing: .04em; }
-.dkv--jur .dkv__status { color: var(--text-body-dark); }
-.dkv__flag { position: absolute; right: 32px; bottom: 24px; width: 150px; box-shadow: var(--shadow-card); border-radius: 8px; }
+.dkv--jur .dkv__status { color: var(--text-body-dark); font-weight: 600; }   /* Heading/H5 */
+.dkv__flag { position: absolute; right: 32px; bottom: 19px; width: 105px; height: 70px; border-radius: 8px; overflow: hidden; box-shadow: none; }   /* Flag/LG 105x70, centred on the 76 text block */
+.dkv__flag::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--border-distinct); border-radius: 8px; pointer-events: none; }   /* Flag/LG outline */
 .dclose--light { background: var(--surface-background); color: var(--text-body-dark); }
 .dclose--light:hover, .dclose--light:active { background: var(--surface-layer-strong); }
 .cp-oos { display: flex; align-items: center; gap: 8px; padding: 12px 32px; border-bottom: 1px solid var(--border-very-subtle); font-size: 14px; line-height: 20px; color: var(--text-body-light); }
@@ -947,7 +950,7 @@ select.field__input { padding-right: 48px; cursor: pointer; }
 mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weight: 700; border-radius: 2px; }
 .cp-nomatch { margin: 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--text-body-light); }
 .cp-nomatch .linkbtn { font-size: 14px; line-height: 20px; }
-@media (max-width: 560px) { .dkv--jur .dkv__txt { right: 120px; } .dkv__flag { width: 90px; } }
+@media (max-width: 560px) { .dkv--jur .dkv__txt { right: 120px; } .dkv__flag { width: 75px; height: 50px; bottom: 29px; } }
 /* Batch select (30 Nov): a checkbox per row and a select-all per group, then the Library's selection bar pinned in the drawer */
 .cp-cb { width: 32px; height: 32px; flex: none; display: grid; place-items: center; padding: 0; border: 0; background: none; border-radius: 6px; cursor: pointer; }
 .cp-cb:hover .cb { border-color: var(--border-distinct); }
@@ -1055,7 +1058,6 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     ["library", "Library", '<rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M7 3.5v13"/>'],
     ["roadmap", "Roadmap", '<rect x="3" y="4.5" width="14" height="11" rx="2"/><path d="M3 8.2h14"/>'],
     ["compliance", "Compliance", '<path d="M10 3 16 5.3v4.1c0 3.6-2.4 6.3-6 7.6-3.6-1.3-6-4-6-7.6V5.3L10 3Z"/>'],
-    ["reports", "Reports", '<path d="M11.4 3H6.2A1.8 1.8 0 0 0 4.4 4.8v10.4A1.8 1.8 0 0 0 6.2 17h7.6a1.8 1.8 0 0 0 1.8-1.8V7.2L11.4 3Z"/><path d="M11.3 3.2v4.1h4.2"/>'],
     ["account", "Account", '<circle cx="10" cy="7" r="3.2"/><path d="M4.5 16.6a5.7 5.7 0 0 1 11 0"/>']
   ];
   function navIcon(p) { return '<svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
@@ -1212,7 +1214,6 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       '<button type="button" class="rail__close" data-action="nav-close" data-fk="nav-close" aria-label="Close menu"><svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5.8 5.8 14.2 14.2M14.2 5.8 5.8 14.2"/></svg></button></div><div class="rail__group">';
     NAV.forEach(function (n, i) {
       if (n[0] === "account") return;   // reached through the profile at the bottom (Figma 16 Nov)
-      if (i === 3) h += '</div><div class="rail__group"><span class="rail__section">Resources</span>';
       h += '<a class="rail__item" href="#' + n[0] + '" data-fk="nav-' + n[0] + '"' + (S.screen === n[0] ? ' aria-current="page"' : '') + '>' + navIcon(n[2]) + '<span>' + n[1] + '</span></a>';
     });
     h += '</div><div class="proto"><span class="proto__title">Prototype</span>' +
@@ -1298,7 +1299,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       '<section class="acct__sec" aria-labelledby="acc-h-jur"><h2 id="acc-h-jur">Jurisdictions</h2><div class="acard">' +
         '<div class="acard__head"><span class="acct__lbl">Your markets</span><button type="button" class="alink" data-action="open-global" data-fk="acc-jur">Edit jurisdictions</button></div>' +
         '<div class="acct__markets">' + (mine.length ? '<div class="dtags">' + mine.map(function (j) { return '<span class="dtag">' + flag(j.id) + esc(j.name) + '</span>'; }).join("") + '</div>' : '<p class="acct__hint" style="font-size:14px;line-height:20px;color:var(--text-body-dark)">None set, so every area shows all jurisdictions.</p>') +
-        '<p class="acct__hint">Applies everywhere: the Library, Roadmap, Compliance and Reports all open filtered to these markets. You can clear the filter in any of them without changing this setting.</p></div>' +
+        '<p class="acct__hint">Applies everywhere: the Library, Roadmap and Compliance all open filtered to these markets. You can clear the filter in any of them without changing this setting.</p></div>' +
       '</div></section>' +
       '<section class="acct__sec" aria-labelledby="acc-h-views"><h2 id="acc-h-views">Default views</h2><div class="acard"><div class="acct__rows">' +
         accSelect("vLib", "Library", "Grid, list or portfolio.", [["last", "Last used"], ["grid", "Grid"], ["list", "List"], ["portfolio", "Portfolio"]]) +
