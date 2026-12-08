@@ -987,7 +987,6 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .gs-chip svg { flex: none; }
 .gs-chip__n { font-weight: 600; color: var(--text-body-light); }
 .gs-chip[aria-pressed="true"] .gs-chip__n { color: var(--text-primary); }
-.gs-hint { margin-left: auto; font: 400 12px/16px var(--font-sans); color: var(--text-body-light); }
 .gs-body { position: relative; padding: 8px 4px 8px 8px; }
 /* the list's own scrollbar is hidden and drawn as .gs-track, so it is always visible (overlay scrollbars on macOS and in Chrome would hide it) */
 .gs-list { position: relative; overflow-y: auto; overscroll-behavior: contain; padding-right: 12px; scrollbar-width: none; }
@@ -1028,13 +1027,14 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .gs-foot__keys i { font-style: normal; margin-right: 8px; }
 /* landing in a drawer from search */
 .arow.is-hl, .apack.is-hl { box-shadow: inset 0 0 0 2px var(--border-highlight); animation: gs-pulse 900ms ease-out 320ms 2; }
-.arow.is-hl { border-radius: 0; }   /* square like Selected (30 Nov), so every row state shares one shape */   /* Found (8 Dec): a ring, not a fill, so it never reads as Selected; a ticked row keeps its fill under the ring */
+.arow.is-hl, .agroup__head.is-hl { border-radius: 0; }
+.agroup__head.is-hl { box-shadow: inset 0 0 0 2px var(--border-highlight); animation: gs-pulse 900ms ease-out 320ms 2; }   /* square like Selected (30 Nov), so every row state shares one shape */   /* Found (8 Dec): a ring, not a fill, so it never reads as Selected; a ticked row keeps its fill under the ring */
 @keyframes gs-pulse { 0% { box-shadow: inset 0 0 0 2px var(--border-highlight), 0 0 0 0 #0016eb59; } 100% { box-shadow: inset 0 0 0 2px var(--border-highlight), 0 0 0 8px #0016eb00; } }
 .drel { border: 1px solid var(--border-very-subtle); border-radius: 16px; padding: 8px 0; }
 .drel > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px; font: 400 14px/20px var(--font-sans); }
 .drel > div > span { display: inline-flex; align-items: center; gap: 8px; }
 .drel b { font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .gs-sk, .gs-panel, .arow.is-hl, .apack.is-hl { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gs-sk, .gs-panel, .arow.is-hl, .apack.is-hl, .agroup__head.is-hl { animation: none; } }
 @media (max-width: 960px) { .gsearch { flex: 1 1 auto; max-width: none; } .gs-row { height: 64px; } .gs-foot__keys { display: none; } }
 @media (max-width: 600px) {
   .gsearch { flex: 0 0 44px; margin-left: auto; }
@@ -1048,7 +1048,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   .gsearch.is-open .gs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .gsearch.is-open .gs-list { max-height: none !important; flex: 1; }
   .gsearch.is-open .gs-scope { flex-wrap: nowrap; overflow-x: auto; }
-  .gsearch .search kbd, .gs-hint { display: none; }
+  .gsearch .search kbd { display: none; }
   .gs-row { height: auto; min-height: 64px; padding: 10px 8px; align-items: flex-start; }   /* phones: nothing important is cut off */
   .gs-txt b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .gs-sub { flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -2027,7 +2027,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       var key = gr[0], files = A[key] || [], open = S.dopen.has(key), size = files.reduce(function (t, f) { return t + f[2]; }, 0);
       if (!files.length) return;   // a type with nothing supplied isn't listed (16 Nov)
       var idle = files.length ? files.length + ' file' + (files.length === 1 ? '' : 's') + ' · ' + fmtTotal(size) : 'Not supplied';
-      h += '<div class="agroup"><div class="agroup__head">' +
+      h += '<div class="agroup"><div class="agroup__head' + (S.hl === "__group:" + key ? ' is-hl' : '') + '">' +
         '<button type="button" class="agroup__toggle" aria-expanded="' + open + '" aria-controls="ag-' + key + '" data-action="a-toggle" data-v="' + key + '" data-fk="ag-t-' + key + '"><span class="agroup__chev">' + I.chev + '</span><span class="agroup__name">' + gr[1] + '</span></button>' + jobMeta(key, idle) +
         '<div class="arow__acts">' + (files.length
           ? '<button type="button" class="ibtn" data-tip="Copy link to ZIP" aria-label="Copy link to all ' + files.length + ' ' + gr[1].toLowerCase() + ' as one ZIP" data-action="copy" data-v="Link to ' + zipName(g, gr[1]) + '">' + I.link + '</button>'
@@ -2727,6 +2727,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
     x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     arrow: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    asset: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>',
+    comp: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
     clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
     find: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
@@ -2746,12 +2748,19 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       js.forEach(function (j) {
         docsFor(g, j).forEach(function (f) {
           var nm = gsStrip(f[0]), type = /certificate/i.test(f[0]) ? "Certificate" : /rules|manual/i.test(f[0]) ? "Game rules" : "Document";
-          out.push({ kind: "doc", title: nm.indexOf(g.name) > -1 ? nm : g.name + " — " + nm, meta: type + " · " + j.name + " · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Compliance", go: { t: "gdoc", code: g.code, lib: true, tab: "compliance", file: f[0] } });
+          out.push({ kind: "comp", title: nm.indexOf(g.name) > -1 ? nm : g.name + " — " + nm, meta: type + " · " + j.name + " · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Compliance", go: { t: "gdoc", code: g.code, lib: true, tab: "compliance", file: f[0] } });
         });
       });
       var A = assetsFor(g);
-      (A.docs || []).forEach(function (f) { out.push({ kind: "doc", title: gsStrip(f[0]), meta: "Game sheet · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", group: "docs", file: f[0] } }); });
-      out.push({ kind: "doc", title: g.name + " — Full promo pack", meta: "Marketing · every asset · " + fmtTotal(A.pack), ext: "ZIP", dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", file: "__pack" } });
+      // Assets (8 Dec): the promo pack, the game sheet, and one result per asset group, not every image
+      out.push({ kind: "asset", prio: 0, title: g.name + " — Full promo pack", meta: "Promo pack · ZIP · " + fmtTotal(A.pack), art: g.art, dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", file: "__pack" } });
+      (A.docs || []).forEach(function (f) { out.push({ kind: "asset", prio: 1, title: gsStrip(f[0]), meta: "Game sheet · " + f[1] + " · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", group: "docs", file: f[0] } }); });
+      GROUPS.forEach(function (gp) {
+        if (gp[0] === "docs") return;
+        var files = A[gp[0]] || []; if (!files.length) return;
+        var size = files.reduce(function (t, f) { return t + f[2]; }, 0);
+        out.push({ kind: "asset", prio: 2, title: g.name + " — " + gp[1], meta: files.length + " file" + (files.length === 1 ? "" : "s") + " · " + fmtTotal(size), art: g.art, dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", group: gp[0], file: "__group:" + gp[0] } });
+      });
     });
     RM_GAMES.forEach(function (x) {   // Roadmap-only games: the feed, minus anything the Library already has
       var g = x.g; if (inLib(g.code) || names[g.name.toLowerCase()]) return;
@@ -2764,30 +2773,44 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       cpDocs(j).forEach(function (gr) {
         gr[2].forEach(function (f) {
           if (gr[0] === "GAME" && f[3].length < 2) return;   // a single game's certificate is listed with its game
-          out.push({ kind: "doc", title: gsStrip(f[0]), meta: (gr[0] === "GAME" ? "Certificates bundle · " + f[3].length + " games" : gr[1]) + " · " + fmtTotal(f[2]), ext: f[1], dest: j.name + " documents", go: { t: "mdoc", j: j.id, file: f[0] } });
+          out.push({ kind: "comp", title: gsStrip(f[0]), meta: (gr[0] === "GAME" ? "Certificates bundle · " + f[3].length + " games" : gr[1]) + " · " + fmtTotal(f[2]), ext: f[1], dest: j.name + " documents", go: { t: "mdoc", j: j.id, file: f[0] } });
         });
       });
     });
     return out;
   }
   function gsSearch() {
-    var nq = gsFold(S.gs.q.trim()); if (!nq) return { nq: "", games: [], docs: [] };
+    var nq = gsFold(S.gs.q.trim().replace(/\s+/g, " ")); if (!nq) return { nq: "", toks: [], games: [], assets: [], comp: [] };
+    var toks = nq.split(" ").filter(function (w, i, a) { return w && a.indexOf(w) === i; });
+    // 8 Dec: every word must appear in the title or the description, in any order ("reaper thumbnails").
+    // A result that holds the whole phrase ranks first; all words in the title next; words spread over title and description last.
     var score = function (d) {
-      var t = gsFold(d.title);
+      var t = gsFold(d.title), all = t + " " + gsFold(d.meta);
+      if (!toks.every(function (w) { return all.indexOf(w) > -1; })) return -1;
       if (t.indexOf(nq) === 0) return 0;
       if ((" " + t).indexOf(" " + nq) > -1) return 1;
       if (t.indexOf(nq) > -1) return 2;
-      return gsFold(d.meta).indexOf(nq) > -1 ? 3 : -1;
+      if (toks.every(function (w) { return t.indexOf(w) > -1; })) return 3;
+      return 4;
     };
     var hits = gsIndex().map(function (d) { return { d: d, s: score(d) }; }).filter(function (x) { return x.s > -1; })
-      .sort(function (a, b) { return a.s - b.s || (a.d.title < b.d.title ? -1 : a.d.title > b.d.title ? 1 : 0); }).map(function (x) { return x.d; });
-    return { nq: nq, games: hits.filter(function (d) { return d.kind === "game"; }), docs: hits.filter(function (d) { return d.kind === "doc"; }) };
+      .sort(function (a, b) { return a.s - b.s || (a.d.prio || 0) - (b.d.prio || 0) || (a.d.title < b.d.title ? -1 : a.d.title > b.d.title ? 1 : 0); }).map(function (x) { return x.d; });
+    var by = function (k) { return hits.filter(function (d) { return d.kind === k; }); };
+    return { nq: nq, toks: toks, games: by("game"), assets: by("asset"), comp: by("comp") };
+  }
+  function gsMark(text, toks) {   // highlight the first match of each word; returns the words it found
+    var f = gsFold(text), rs = [], found = [];
+    toks.forEach(function (w) { var i = f.indexOf(w); if (i > -1) { rs.push([i, i + w.length]); found.push(w); } });
+    rs.sort(function (a, b) { return a[0] - b[0]; });
+    var merged = []; rs.forEach(function (r) { var l = merged[merged.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else merged.push(r.slice()); });
+    var h = "", at = 0; merged.forEach(function (r) { h += esc(text.slice(at, r[0])) + "<mark>" + esc(text.slice(r[0], r[1])) + "</mark>"; at = r[1]; });
+    return { h: h + esc(text.slice(at)), found: found };
   }
   function gsCut(text, nq) {
     var i = nq ? gsFold(text).indexOf(nq) : -1;
     return i < 0 ? { has: false, h: esc(text) } : { has: true, h: esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + nq.length)) + '</mark>' + esc(text.slice(i + nq.length)) };
   }
-  function gsPlaceholder() { return S.gs.scope === "games" ? "Search games by name, studio or game code" : S.gs.scope === "docs" ? "Search certificates, game rules, packs" : "Search games, certificates, markets"; }
+  function gsPlaceholder() { var sc = S.gs.scope; return sc === "games" ? "Search games by name, studio or game code" : sc === "assets" ? "Search promo packs, banners, logos, game sheets" : sc === "comp" ? "Search certificates, game rules, market documents" : "Search games, assets, certificates, markets"; }
   function gsEnd() { return S.gs.q ? '<button type="button" class="gs-clear" data-action="gs-clear" aria-label="Clear search">' + GS_I.x + '</button>' : '<kbd>⌘K</kbd>'; }
   function gsHeader() {
     var g = S.gs;
@@ -2805,8 +2828,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       return '<button type="button" class="gs-chip" aria-pressed="' + on + '" data-action="gs-scope" data-v="' + key + '">' + icon + label + (has ? '<span class="gs-chip__n">' + (busy ? '–' : n) + '</span>' : '') + (on ? GS_I.x : '') + '</button>';
     };
     var h = '<div class="gs-panel"><div class="gs-scope" role="group" aria-label="Search in"><span class="gs-cap">Search in</span>' +
-      chip("games", "Games", GS_I.game, r.games.length) + chip("docs", "Documents", GS_I.doc, r.docs.length) +
-      (sc === "all" ? '<span class="gs-hint">Searching everything</span>' : '') + '</div>';
+      chip("games", "Games", GS_I.game, r.games.length) + chip("assets", "Assets", GS_I.asset, r.assets.length) + chip("comp", "Compliance", GS_I.comp, r.comp.length) + '</div>';
     g.flat = [];
     if (!has) {
       h += '<div class="gs-body"><div class="gs-rhead"><span class="gs-cap">Recent searches</span></div>' + GS_RECENT.map(function (x) {
@@ -2815,14 +2837,16 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       h += '<div class="gs-body" aria-live="polite"><span class="sr">Searching…</span>' + [["58%", "36%"], ["44%", "30%"], ["66%", "40%"], ["50%", "28%"]].map(function (w) {
         return '<div class="gs-row" style="cursor:default"><span class="gs-media"><span class="gs-sk gs-art"></span></span><span class="gs-txt" style="display:flex;flex-direction:column;gap:6px"><span class="gs-sk" style="height:12px;width:' + w[0] + '"></span><span style="display:flex;justify-content:space-between;gap:8px"><span class="gs-sk" style="height:10px;width:' + w[1] + '"></span><span class="gs-sk" style="height:10px;width:96px"></span></span></span></div>'; }).join("") + '</div>';
     } else {
-      var groups = sc === "all" ? [["Games", r.games, GS_I.game], ["Documents", r.docs, GS_I.doc]].filter(function (x) { return x[1].length; })
-                                : [[sc === "games" ? "Games" : "Documents", sc === "games" ? r.games : r.docs, ""]];
+      var DEF = { games: ["Games", r.games, GS_I.game], assets: ["Assets", r.assets, GS_I.asset], comp: ["Compliance", r.comp, GS_I.comp] };
+      var groups = sc === "all" ? [DEF.games, DEF.assets, DEF.comp].filter(function (x) { return x[1].length; }) : [[DEF[sc][0], DEF[sc][1], ""]];
       var total = groups.reduce(function (t, x) { return t + x[1].length; }, 0);
       if (!total) {
-        var all = r.games.length + r.docs.length, other = sc === "games" ? r.docs.length : r.games.length, cross = sc !== "all" && all > 0;
+        var all = r.games.length + r.assets.length + r.comp.length, cross = sc !== "all" && all > 0;
+        var WORD = { games: ["game", "games"], assets: ["asset", "assets"], comp: ["compliance file", "compliance files"] };
+        var elsewhere = ["games", "assets", "comp"].filter(function (k) { return k !== sc && DEF[k][1].length; }).map(function (k) { var n = DEF[k][1].length; return n + " " + WORD[k][n === 1 ? 0 : 1]; });
         h += '<div class="gs-empty" role="status">' + GS_I.empty +
-          '<h3>' + (cross ? 'No ' + (sc === "games" ? 'games' : 'documents') + ' match “' + esc(q) + '”' : 'No results for “' + esc(q) + '”') + '</h3>' +
-          '<p>' + (cross ? 'But ' + other + ' ' + (sc === "games" ? 'document' : 'game') + (other === 1 ? ' does' : 's do') + '. Check the spelling, or search everything.' : 'Check the spelling, or try a game name, studio, game code or market.') + '</p>' +
+          '<h3>' + (cross ? 'No ' + (sc === "comp" ? 'compliance files' : sc) + ' match “' + esc(q) + '”' : 'No results for “' + esc(q) + '”') + '</h3>' +
+          '<p>' + (cross ? 'But there ' + (elsewhere.length === 1 && /^1 /.test(elsewhere[0]) ? 'is ' : 'are ') + elsewhere.join(' and ') + '. Check the spelling, or search everything.' : 'Check the spelling, or try a game name, studio, game code or market.') + '</p>' +
           (cross ? '<button type="button" class="btn btn--md btn--outlined" data-action="gs-scope" data-v="' + sc + '"><span>search everything</span></button>' : '<button type="button" class="linkbtn" data-action="gs-browse">browse the library</button>') + '</div>';
       } else {
         if (g.active >= Math.min(total, GS_CAP * groups.length)) g.active = 0;
@@ -2834,8 +2858,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
           h += '<div role="group" aria-label="' + gr[0] + '">' + (sc === "all" ? '<div class="gs-head" aria-hidden="true">' + gr[2] + gr[0] + ' <span>' + gr[1].length + '</span></div>' : '');
           shown.forEach(function (d) {
             var i = g.flat.length; g.flat.push(d);
-            var t = gsCut(d.title, r.nq), m = gsCut(d.meta, t.has ? "" : r.nq), on = i === g.active;
-            var media = d.kind === "game" ? '<span class="gs-art" style="background:linear-gradient(135deg,' + d.art[0] + ',' + d.art[1] + ')"></span>' : '<span class="gs-file">' + esc(String(d.ext).replace(/^(DOC|XLS|PPT)X$/, "$1").slice(0, 4)) + '</span>';
+            var t = gsMark(d.title, r.toks), m = gsMark(d.meta, r.toks.filter(function (w) { return t.found.indexOf(w) < 0; })), on = i === g.active;
+            var media = d.art ? '<span class="gs-art" style="background:linear-gradient(135deg,' + d.art[0] + ',' + d.art[1] + ')"></span>' : '<span class="gs-file">' + esc(String(d.ext).replace(/^(DOC|XLS|PPT)X$/, "$1").slice(0, 4)) + '</span>';
             h += '<div class="gs-row' + (on ? ' is-active' : '') + '" id="gs-o' + i + '" role="option" aria-selected="' + on + '" data-action="gs-open" data-v="' + i + '" aria-label="' + esc(d.title + ', opens ' + d.dest) + '">' +
               '<span class="gs-media" aria-hidden="true">' + media + '</span><span class="gs-txt"><b>' + t.h + '</b><span class="gs-sub"><span class="gs-meta">' + m.h + '</span>' +
               '<span class="gs-dest">' + GS_I.arrow + esc(d.dest) + '</span></span></span></div>';
