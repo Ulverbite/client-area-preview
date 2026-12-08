@@ -936,6 +936,9 @@ select.field__input { padding-right: 48px; cursor: pointer; }
 .dkv--jur .dkv__status { color: var(--text-body-dark); font-weight: 600; }   /* Heading/H5 */
 .dkv__flag { position: absolute; right: 32px; bottom: 19px; width: 105px; height: 70px; border-radius: 8px; overflow: hidden; box-shadow: none; }   /* Flag/LG 105x70, centred on the 76 text block */
 .dkv__flag::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--border-distinct); border-radius: 8px; pointer-events: none; }   /* Flag/LG outline */
+.dkv__wash { position: absolute; top: 50%; left: -60px; right: -60px; aspect-ratio: 3 / 2; transform: translateY(-50%); filter: blur(56px); opacity: .32; border-radius: 0; box-shadow: none; pointer-events: none; z-index: 0; }   /* flag wash (Figma Key Visual 1170:23528, 4 Dec): same flag, scaled to cover, blur 56, 32%; overhangs 60px each side so the blur's own edge fade stays outside the header */
+.dkv__legib { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: var(--surface-layer-strong); -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 38%, transparent 72%); mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.88) 38%, transparent 72%); }   /* legibility: Surface/layer-strong shaped by an alpha mask, as in Figma */
+.dkv--jur .dkv__txt, .dkv--jur .dkv__flag { z-index: 1; }
 .dclose--light { background: var(--surface-background); color: var(--text-body-dark); }
 .dclose--light:hover, .dclose--light:active { background: var(--surface-layer-strong); }
 .cp-oos { display: flex; align-items: center; gap: 8px; padding: 12px 32px; border-bottom: 1px solid var(--border-very-subtle); font-size: 14px; line-height: 20px; color: var(--text-body-light); }
@@ -965,6 +968,92 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .cp-selwrap .selbar__acts { gap: 12px; }
 .drawer.has-sel .dbody { padding-bottom: 112px; }
 @media (max-width: 560px) { .cp-selwrap .selbar { flex-wrap: wrap; border-radius: 24px; justify-content: space-between; } }
+
+/* ---------------- Global search (8 Dec 2026, claude/global-search-spec.md) ---------------- */
+.gsearch { position: relative; flex: 0 1 600px; min-width: 0; max-width: 640px; }
+.gs-top { display: flex; align-items: center; gap: 4px; }
+.gsearch .search { width: 100%; max-width: none; flex: 1; }
+#gs-end { display: contents; }
+.gs-clear { flex: none; width: 32px; height: 32px; margin: -4px -4px -4px 0; display: grid; place-items: center; border: 0; border-radius: 9999px; background: var(--surface-layer-strong); color: var(--text-body-dark); cursor: pointer; padding: 0; }
+.gs-back { display: none; flex: none; width: 44px; height: 44px; place-items: center; border: 0; background: transparent; color: var(--text-body-dark); cursor: pointer; padding: 0; }
+.gs-panel { position: absolute; top: calc(100% + 8px); left: 0; right: 0; min-width: 520px; z-index: 46; background: var(--surface-background); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: var(--shadow-dropdown); overflow: hidden; animation: gs-in var(--duration-150, 150ms) var(--ease-enter, ease-out); }
+@keyframes gs-in { from { opacity: 0; transform: translateY(-4px); } }
+.gs-scope { display: flex; align-items: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border-very-subtle); }
+.gs-cap { font: 500 12px/16px var(--font-sans); color: var(--text-body-light); text-transform: uppercase; letter-spacing: .04em; margin-right: 4px; white-space: nowrap; flex: none; }
+.gs-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9999px; border: 1px solid var(--border-distinct); background: var(--surface-background); color: var(--text-body-dark); font: 500 14px/20px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.gs-chip:hover { background: var(--surface-layer-strong); }
+.gs-chip:focus-visible, .gs-recent:focus-visible { outline: 2px solid var(--border-highlight); outline-offset: 2px; }
+.gs-chip[aria-pressed="true"] { background: var(--surface-primary-weak); border-color: var(--border-highlight); color: var(--text-primary); }
+.gs-chip svg { flex: none; }
+.gs-chip__n { font-weight: 600; color: var(--text-body-light); }
+.gs-chip[aria-pressed="true"] .gs-chip__n { color: var(--text-primary); }
+.gs-hint { margin-left: auto; font: 400 12px/16px var(--font-sans); color: var(--text-body-light); }
+.gs-body { position: relative; padding: 8px 4px 8px 8px; }
+/* the list's own scrollbar is hidden and drawn as .gs-track, so it is always visible (overlay scrollbars on macOS and in Chrome would hide it) */
+.gs-list { position: relative; overflow-y: auto; overscroll-behavior: contain; padding-right: 12px; scrollbar-width: none; }
+.gs-list::-webkit-scrollbar { display: none; }
+.gs-track { position: absolute; top: 8px; bottom: 8px; right: 4px; width: 6px; border-radius: 9999px; }
+.gs-thumb { position: absolute; top: 0; left: 0; right: 0; min-height: 24px; border-radius: 9999px; background: var(--border-distinct); cursor: grab; touch-action: none; transition: background var(--duration-150, 150ms); }
+.gs-thumb:hover, .gs-thumb.is-drag { background: var(--text-body-light); }
+.gs-thumb.is-drag { cursor: grabbing; }
+.gs-head { position: sticky; top: 0; z-index: 1; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; background: var(--surface-background); font: 600 12px/16px var(--font-sans); color: var(--text-body-light); text-transform: uppercase; letter-spacing: .06em; }
+.gs-head span { font-weight: 500; letter-spacing: 0; }
+.gs-row { display: flex; align-items: center; gap: 12px; height: 56px; box-sizing: border-box; padding: 0 8px; border-radius: 8px; cursor: pointer; }
+.gs-row.is-active { background: var(--surface-layer-strong); }
+.gs-media { width: 64px; height: 36px; flex: none; display: flex; justify-content: center; }
+.gs-art { width: 64px; height: 36px; border-radius: 4px; }
+.gs-file { width: 36px; height: 36px; box-sizing: border-box; border-radius: 4px; background: var(--surface-layer-strong); border: 1px solid var(--border-very-subtle); display: grid; place-items: center; font: 600 10px/12px var(--font-sans); letter-spacing: .02em; color: var(--text-heading); }
+.gs-txt { flex: 1; min-width: 0; }
+.gs-txt b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 14px/20px var(--font-sans); color: var(--text-heading); }   /* the title has the whole row width (8 Dec) */
+.gs-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }   /* description left, "opens" label right, on one line */
+.gs-meta { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 12px/16px var(--font-sans); color: var(--text-body-light); }
+.gs-txt mark { background: var(--surface-primary-weak); color: var(--text-heading); font-weight: 700; border-radius: 2px; padding: 0 1px; }
+.gs-meta mark { font-weight: 600; }
+.gs-dest { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 500 12px/16px var(--font-sans); color: var(--text-body-light); white-space: nowrap; }
+.gs-row.is-active .gs-dest { color: var(--text-heading); }
+.gs-more { margin: 0; padding: 8px; font: 400 12px/16px var(--font-sans); color: var(--text-body-light); }
+.gs-recent { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left; font: 400 14px/20px var(--font-sans); color: var(--text-body-dark); }
+.gs-recent:hover { background: var(--surface-layer-strong); }
+.gs-recent svg { flex: none; color: var(--text-body-light); }
+.gs-rhead { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; }
+.gs-sk { background: linear-gradient(90deg, var(--surface-layer-strong) 0, var(--border-very-subtle) 50%, var(--surface-layer-strong) 100%); background-size: 600px 100%; animation: gs-shimmer 1.2s linear infinite; border-radius: 4px; }
+@keyframes gs-shimmer { 0% { background-position: -300px 0; } 100% { background-position: 300px 0; } }
+.gs-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 32px 28px; gap: 4px; }
+.gs-empty h3 { margin: 12px 0 0; font: 700 16px/20px var(--font-sans); color: var(--text-heading); }
+.gs-empty p { margin: 0; max-width: 380px; font: 400 14px/20px var(--font-sans); color: var(--text-body-light); }
+.gs-empty .btn, .gs-empty .linkbtn { margin-top: 16px; }
+.gs-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 40px; padding: 0 16px; border-top: 1px solid var(--border-very-subtle); background: var(--surface-layer-weak); font: 400 12px/16px var(--font-sans); color: var(--text-body-light); }
+.gs-foot kbd { min-width: 20px; height: 20px; box-sizing: border-box; display: inline-grid; place-items: center; padding: 0 4px; border: 1px solid var(--border-distinct); border-radius: 4px; background: var(--surface-background); color: var(--text-body-dark); font: 500 12px/16px var(--font-sans); }
+.gs-foot__keys { display: inline-flex; align-items: center; gap: 4px; }
+.gs-foot__keys i { font-style: normal; margin-right: 8px; }
+/* landing in a drawer from search */
+.arow.is-hl, .apack.is-hl { box-shadow: inset 0 0 0 2px var(--border-highlight); animation: gs-pulse 900ms ease-out 320ms 2; }
+.arow.is-hl { border-radius: 0; }   /* square like Selected (30 Nov), so every row state shares one shape */   /* Found (8 Dec): a ring, not a fill, so it never reads as Selected; a ticked row keeps its fill under the ring */
+@keyframes gs-pulse { 0% { box-shadow: inset 0 0 0 2px var(--border-highlight), 0 0 0 0 #0016eb59; } 100% { box-shadow: inset 0 0 0 2px var(--border-highlight), 0 0 0 8px #0016eb00; } }
+.drel { border: 1px solid var(--border-very-subtle); border-radius: 16px; padding: 8px 0; }
+.drel > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 0 24px; font: 400 14px/20px var(--font-sans); }
+.drel > div > span { display: inline-flex; align-items: center; gap: 8px; }
+.drel b { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .gs-sk, .gs-panel, .arow.is-hl, .apack.is-hl { animation: none; } }
+@media (max-width: 960px) { .gsearch { flex: 1 1 auto; max-width: none; } .gs-row { height: 64px; } .gs-foot__keys { display: none; } }
+@media (max-width: 600px) {
+  .gsearch { flex: 0 0 44px; margin-left: auto; }
+  .gsearch:not(.is-open) .search { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 9999px; position: relative; }
+  .gsearch:not(.is-open) .search input { position: absolute; inset: 0; opacity: 0; }
+  .gsearch:not(.is-open) .search kbd, .gsearch:not(.is-open) .gs-clear { display: none; }
+  .gsearch.is-open { position: fixed; inset: 0 auto 0 0; width: 100vw; box-sizing: border-box; z-index: 80; background: var(--surface-background); display: flex; flex-direction: column; max-width: none; padding: max(12px, env(safe-area-inset-top, 0px)) 12px 0 4px; }
+  .gsearch.is-open .gs-back { display: grid; }
+  .gsearch.is-open #gs-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 8px; }
+  .gsearch.is-open .gs-panel { position: static; min-width: 0; flex: 1; min-height: 0; border: 0; box-shadow: none; border-radius: 0; display: flex; flex-direction: column; animation: none; }
+  .gsearch.is-open .gs-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .gsearch.is-open .gs-list { max-height: none !important; flex: 1; }
+  .gsearch.is-open .gs-scope { flex-wrap: nowrap; overflow-x: auto; }
+  .gsearch .search kbd, .gs-hint { display: none; }
+  .gs-row { height: auto; min-height: 64px; padding: 10px 8px; align-items: flex-start; }   /* phones: nothing important is cut off */
+  .gs-txt b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .gs-sub { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .gs-meta { width: 100%; }
+}
 </style>
 
 <div id="root"></div>
@@ -1191,9 +1280,9 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       '</div>' + (S.navOpen ? '<div class="nav-scrim" data-action="nav-close" aria-hidden="true"></div>' : '') + selbar() + (S.screen === "account" ? '<div id="accbar" data-h="' + esc(savebar()) + '">' + savebar() + '</div>' : '') + drawer() + previewView() + modal() + toast();
     restoreScrolls(scrolls);
     markEntering();
-    fitScope();
+    fitScope(); if (S.gs && S.gs.open) gsBar();
     if (tipFor && !document.contains(tipFor)) tipHide();
-    if (fk) { var el = root.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus({ preventScroll: true }); }
+    if (fk) { var el = root.querySelector('[data-fk="' + fk + '"]'); if (el) { gsMute = true; el.focus({ preventScroll: true }); gsMute = false; if (el.id === "global-search") { var L = el.value.length; el.setSelectionRange(L, L); } } }
   }
 
   // Scope value: show as many market codes as fit, the rest as "+N" (always visible).
@@ -1230,8 +1319,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var names = orderedJur(S.global).map(function (j) { return j.name; }).join(", ");
     return '<header class="header' + (window.scrollY > 0 ? ' is-scrolled' : '') + '">' +
       '<button type="button" class="menubtn" data-action="nav-open" data-fk="nav-open" aria-label="Open menu" aria-controls="main-nav" aria-expanded="' + (S.navOpen ? 'true' : 'false') + '"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>' +
-      '<label class="search" role="search">' + I.search +
-      '<input type="search" id="global-search" placeholder="Search games, certificates, documents" aria-label="Search games, certificates, documents"><kbd>⌘K</kbd></label>' +
+      gsHeader() +
       '<div class="header__right">' +
         '<button type="button" class="gj' + (n ? ' is-selected' : '') + '" data-action="open-global" data-fk="gj" aria-haspopup="dialog" aria-expanded="' + (S.modal ? 'true' : 'false') + '"' +
           ' data-tip="' + (n ? esc("Your jurisdictions: " + names) : "All jurisdictions") + '" data-tip-pos="below"' +
@@ -1706,7 +1794,14 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var feats = g.feats || (g.code === "ASL_RER" ? ["Connect and Collect Feature", "Mystery Bonus Prize", "Random Awards", "Respin Features", "Free Games"] : FEATURES[g.type]);
     var desc = g.code === "ASL_RER" ? DESC_RR : g.name + " is a " + g.vol.toLowerCase() + "-volatility " + g.type.toLowerCase() + " from " + g.studio + (g.grid !== "—" ? ", played on a " + g.grid + " grid with " + g.paylines + (/ways/.test(g.paylines) ? "" : " lines") : "") + ", and a top win of " + g.maxwin + " the stake. (Sample description for the prototype.)";
     var certs = orderedJur(new Set(g.jur.filter(function (j) { return reg === "us" ? isNA(j) : !isNA(j); })));
-    return '<div class="dactions"><button type="button" class="btn btn--md btn--brand" data-action="dl" data-v="play demo"><span>play demo</span></button>' +
+    var relSec = "";
+    if (!isLive(g) && S.screen !== "roadmap" && RMAP[g.code]) {   // 8 Dec: no single market here, so list every one of the user's
+      var rx = RM_GAMES.filter(function (x) { return x.g.code === g.code; })[0], rr = rx ? rx.rel.filter(function (r) { return !S.global.size || S.global.has(r[0]); }) : [];
+      if (rx && !rr.length) rr = rx.rel;
+      if (rr.length) relSec = '<section class="dsec"><h3 class="dlabel" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">release dates' + (S.global.size ? ' in your jurisdictions' : ' by market') + '<button type="button" class="linkbtn" data-action="nav" data-v="roadmap" data-fk="d-roadmap">view on roadmap</button></h3><div class="drel">' +
+        rr.slice().sort(function (a, b) { return a[1] < b[1] ? -1 : 1; }).map(function (r) { return '<div><span>' + flag(r[0]) + esc(JMAP[r[0]].name) + '</span><b>' + fmtDate(r[1]) + '</b></div>'; }).join("") + '</div></section>';
+    }
+    return relSec + '<div class="dactions"><button type="button" class="btn btn--md btn--brand" data-action="dl" data-v="play demo"><span>play demo</span></button>' +
       '<button type="button" class="btn btn--md btn--outlined" data-action="copy" data-v="Demo link"><span style="display:flex">' + I.copy + '</span><span>copy demo link</span></button></div>' +
       '<section class="dsec dsec--details"><h3 class="dlabel">game details</h3><div class="dcontrols">' +
         regionSeg +
@@ -1905,7 +2000,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   }
   function arow(g, f, ref) {
     var nm = esc(f[0]);
-    return '<div class="arow">' + thumb(g, f, ref) + '<div class="arow__txt"><b data-tip="' + nm + '" data-tip-overflow>' + nm + '</b><span>' + f[1] + ' · ' + fmtBytes(f[2]) + (f[3] ? ' · ' + f[3] + ' px' : '') + '</span></div>' +
+    var hl = S.hl && f[0] === S.hl;
+    return '<div class="arow' + (hl ? ' is-hl' : '') + '">' + thumb(g, f, ref) + '<div class="arow__txt"><b data-tip="' + nm + '" data-tip-overflow>' + nm + '</b><span>' + f[1] + ' · ' + fmtBytes(f[2]) + (f[3] ? ' · ' + f[3] + ' px' : '') + '</span></div>' +
       '<div class="arow__acts">' +
         '<button type="button" class="ibtn" data-tip="Copy link" aria-label="Copy link to ' + nm + '" data-action="copy" data-v="Link to ' + nm + '">' + I.link + '</button>' +
         '<button type="button" class="ibtn ibtn--strong" data-tip="Download" aria-label="Download ' + nm + ' (' + fmtBytes(f[2]) + ')" data-action="dl" data-v="' + nm + '">' + I.dl + '</button>' +
@@ -1924,7 +2020,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   function drawerAssets(g) {
     var A = assetsFor(g);
     var fullBusy = S.jobs.full && S.jobs.full.status === "busy";
-    var h = '<div class="apack"><span class="apack__icon">' + I.box + '</span><div class="apack__txt"><b>Full promo pack</b><span>ZIP · ' + fmtBytes(A.pack) + ' · every asset below in one file</span>'  + '</div>' +
+    var h = '<div class="apack' + (S.hl === "__pack" ? ' is-hl' : '') + '"><span class="apack__icon">' + I.box + '</span><div class="apack__txt"><b>Full promo pack</b><span>ZIP · ' + fmtBytes(A.pack) + ' · every asset below in one file</span>'  + '</div>' +
       '<button type="button" class="btn btn--md btn--brand" data-action="a-full" data-fk="a-full" aria-label="Download the full promo pack, ZIP"' + (fullBusy ? ' disabled aria-busy="true"' : '') + '>' + (fullBusy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : I.download + '<span>download</span>') + '</button></div>';
     h += '<section class="dsec"><h3 class="dlabel">assets by type</h3><div class="agroups">';
     GROUPS.forEach(function (gr) {
@@ -2057,7 +2153,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   }
 
   /* Jurisdiction Detail View: Game Detail View shell + Assets pattern. The pack is always the whole market; search only filters the groups. */
-  function cpOpen(id) { S.cpd = id; S.cpq = ""; S.cpsel = new Set(); S.cpLast = null; S.jobs = {}; S.toast = null; S.dopen = new Set(cpDocs(JMAP[id]).filter(function (gr) { return gr[2].length; }).map(function (gr) { return gr[0]; })); }
+  function cpOpen(id) { S.hl = null; S.gsFrom = null; S.cpd = id; S.cpq = ""; S.cpsel = new Set(); S.cpLast = null; S.jobs = {}; S.toast = null; S.dopen = new Set(cpDocs(JMAP[id]).filter(function (gr) { return gr[2].length; }).map(function (gr) { return gr[0]; })); }
   function cpHi(t, q) {
     var i = q ? t.toLowerCase().indexOf(q) : -1;
     return i < 0 ? esc(t) : esc(t.slice(0, i)) + '<mark class="cp-hit">' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
@@ -2095,7 +2191,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
           var games = !gs.length ? 'platform-wide' : gs.length === 1 ? GMAP[gs[0]].name + ' (' + gs[0] + ')' : gs.length + ' games' + (m.length ? ' · incl. ' + GMAP[m[0]].name : '');
           var nm = esc(f[0]), tip = gs.map(function (c) { return GMAP[c].name + ' (' + c + ')'; }).join(", ");
           var key = code + ':' + files.indexOf(f), on = S.cpsel.has(key);
-          return '<div class="arow' + (on ? ' is-sel' : '') + '"><button type="button" class="cp-cb" role="checkbox" aria-checked="' + on + '" aria-label="Select ' + nm + '" data-action="cp-sel" data-v="' + key + '" data-fk="cps-' + key + '">' + cb(on) + '</button>' + thumb(art, [f[0], f[1], f[2]], 'cp-' + code + ':' + i) +
+          return '<div class="arow' + (on ? ' is-sel' : '') + (S.hl === f[0] ? ' is-hl' : '') + '"><button type="button" class="cp-cb" role="checkbox" aria-checked="' + on + '" aria-label="Select ' + nm + '" data-action="cp-sel" data-v="' + key + '" data-fk="cps-' + key + '">' + cb(on) + '</button>' + thumb(art, [f[0], f[1], f[2]], 'cp-' + code + ':' + i) +
             '<div class="arow__txt" data-action="cp-sel" data-v="' + key + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><b>' + cpHi(f[0], q) + '</b><span>' + cpHi(f[1] + ' · ' + fmtBytes(f[2]) + ' · ' + games, q) + '</span></div>' +
             '<div class="arow__acts"><button type="button" class="ibtn" data-tip="Copy link" aria-label="Copy link to ' + nm + '" data-action="copy" data-v="Link to ' + nm + '">' + I.link + '</button>' +
             '<button type="button" class="ibtn ibtn--strong" data-tip="Download" aria-label="Download ' + nm + ' (' + fmtBytes(f[2]) + ')" data-action="dl" data-v="' + nm + '">' + I.dl + '</button></div></div>';
@@ -2137,12 +2233,12 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
         '<div class="menu__search cp-search">' + I.search + '<label class="sr" for="cpq">Search documents</label><input id="cpq" data-cpq="1" data-fk="cpq" type="text" placeholder="Search file names, games or game codes" autocomplete="off" value="' + esc(S.cpq || "") + '"></div>' +
         '<section class="dsec"><h3 class="dlabel" style="display:flex;justify-content:space-between;align-items:baseline">documents by type <span class="cp-res" id="cp-res" role="status">' + cpResult() + '</span></h3><div id="cp-groups">' + cpGroups() + '</div></section>';
     return '<div class="dscrim" data-action="cp-close"></div><aside class="drawer' + (S.cpsel.size ? ' has-sel' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(j.name) + ' compliance documents">' +
-      '<div class="dkv dkv--jur"><div class="dkv__txt"><h2>' + esc(j.name) + '</h2><span class="dkv__studio">' + esc(j.region) + ' · ' + esc(j.id) + '</span><span class="dkv__status">' + (total ? total + ' documents · updated ' + cpUpdated(j) : 'No documents yet') + '</span></div>' +
+      '<div class="dkv dkv--jur">' + jflag(j, 'dkv__wash') + '<span class="dkv__legib" aria-hidden="true"></span><div class="dkv__txt"><h2>' + esc(j.name) + '</h2><span class="dkv__studio">' + esc(j.region) + ' · ' + esc(j.id) + '</span><span class="dkv__status">' + (total ? total + ' documents · updated ' + cpUpdated(j) : 'No documents yet') + '</span></div>' +
         jflag(j, 'dkv__flag') + '<button type="button" class="dclose dclose--light" aria-label="Close panel" data-action="cp-close" data-fk="drawer-x">' + I.x + '</button></div>' +
       (oos ? '<div class="cp-oos" role="status">' + I.alert + '<span>' + esc(j.name) + ' isn’t in your jurisdictions.</span><button type="button" class="linkbtn" data-action="cp-add" data-fk="cp-add">add</button></div>' : '') +
       '<div class="dbody">' + body + '</div><div class="cp-selwrap" id="cp-selbar">' + cpSelBar() + '</div></aside>';
   }
-  function cpHash(id) { try { history.replaceState(null, "", "#compliance" + (id ? "/" + id : "")); } catch (e) {} }
+  function cpHash(id) { if (S.screen !== "compliance") return; try { history.replaceState(null, "", "#compliance" + (id ? "/" + id : "")); } catch (e) {} }
   function fileByRef(g, ref) {
     var p = ref.split(":"), i = +p[1];
     if (p[0].indexOf("c-") === 0) return docsFor(g, JMAP[p[0].slice(2)])[i];
@@ -2176,10 +2272,10 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       nav(prev, "prev") + '<div class="pv-stage" data-pv-scrim><div class="pv">' + stage + '</div></div>' + nav(next, "next") + '</div>';
   }
   function drawer() {
-    if (S.screen === "compliance") return cpDrawer();
+    if (S.cpd) return cpDrawer();   // the jurisdiction drawer opens over any page since search (8 Dec)
     if (!S.drawer) return "";
-    var g = (S.screen === "roadmap" && RMAP[S.drawer]) || GMAP[S.drawer];
-    var overviewOnly = S.screen === "roadmap" && !isLive(g);   // Roadmap: assets and compliance only once they exist
+    var g = (S.screen === "roadmap" && !S.dLib && RMAP[S.drawer]) || GMAP[S.drawer];
+    var overviewOnly = !isLive(g) && (S.screen === "roadmap" ? !S.dLib : !inLib(g.code));   // assets and compliance only once they exist (Roadmap, and unreleased games opened from search)
     var tab = overviewOnly ? "overview" : (S.dtab || "overview");
     var status = isLive(g) ? '<span class="dot"></span>live ' + fmtDate(g.date) : '<span class="dot dot--up"></span>releases ' + fmtDate(g.date);
     return '<div class="dscrim" data-action="close-drawer"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="' + esc(g.name) + '">' +
@@ -2368,6 +2464,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     if (S.open && !e.target.closest(".dd")) S.open = null;
     if (S.scopeOpen && !e.target.closest(".selbar__group")) S.scopeOpen = false;
     if (S.rm.pop && !e.target.closest(".rpop, .cev")) S.rm.pop = null;   // a click outside closes the release-dates pop-over
+    if (S.authed && S.gs.open && !e.target.closest("#gsearch")) { S.gs.open = false; gsRefresh(); }   // global search: a click outside closes it
+    if (S.authed && !t && e.target.closest("#gsearch")) { if (!S.gs.open && e.target.closest(".search")) { S.gs.open = true; gsRefresh(); } return; }   // clicks in the field open it and must not re-render
     if (S.rm.tap && !e.target.closest(".rcard")) S.rm.tap = null;   // touch: a tap elsewhere hides the revealed card overlay
     if (!S.authed) { if (!t) return; }
     // Account form: a click on a label or field must not re-render, or the DOM is replaced before the browser
@@ -2378,6 +2476,12 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var a = t.getAttribute("data-action"), v = t.getAttribute("data-v");
     switch (a) {
       case "nav": location.hash = v; return;
+      case "gs-scope": S.gs.scope = S.gs.scope === v ? "all" : v; S.gs.active = 0; gsRefresh(); gsFocus(); return;
+      case "gs-clear": gsType(""); gsFocus(); return;
+      case "gs-recent": gsType(v); gsFocus(); return;
+      case "gs-open": gsOpen(S.gs.flat[+v]); return;
+      case "gs-close": S.gs.open = false; gsRefresh(); var gi = document.getElementById("global-search"); if (gi) gi.blur(); return;
+      case "gs-browse": S.gs.open = false; S.gs.q = ""; if (location.hash === "#library") render(); else location.hash = "library"; return;
       case "nav-open": S.navOpen = true; S.open = null; render(); var cur = root.querySelector('.rail__item[aria-current="page"]') || root.querySelector(".rail__close"); if (cur) cur.focus(); return;
       case "nav-close": closeNav(); return;
       case "a-go": e.preventDefault(); authGo(v); return;
@@ -2472,7 +2576,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
         render(); focusFk("cpsg-" + v); return;
       case "cp-selclear": S.cpsel.clear(); S.cpLast = null; render(); focusFk("cpq"); return;
       case "cp-seldl": var sf = cpSelFiles().map(function (x) { return x[0]; }); startJob("sel", JMAP[S.cpd].name.replace(/[^A-Za-z0-9]/g, "") + "_selected_" + sf.length + ".zip", sf); return;
-      case "open-drawer": S.rm.pop = null; S.rm.tap = null; S.dBack = t.getAttribute("data-back"); S.drawer = v; S.dtab = t.getAttribute("data-tab") || "overview"; S.dregion = null; S.drtp = "default"; S.dopen = new Set(); S.jobs = {}; S.preview = null; S.toast = null; render(); focusFk("drawer-x"); return;
+      case "open-drawer": S.hl = null; S.gsFrom = null; S.dLib = false; S.rm.pop = null; S.rm.tap = null; S.dBack = t.getAttribute("data-back"); S.drawer = v; S.dtab = t.getAttribute("data-tab") || "overview"; S.dregion = null; S.drtp = "default"; S.dopen = new Set(); S.jobs = {}; S.preview = null; S.toast = null; render(); focusFk("drawer-x"); return;
       case "a-toggle":
         if (S.dopen.has(v)) {   // collapse: run the height animation, then re-render closed
           var tg = root.querySelector('[data-fk="ag-t-' + v + '"]'); if (tg) { tg.setAttribute("aria-expanded", "false"); }
@@ -2535,6 +2639,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     }
     var ak = e.target.getAttribute("data-af");
     if (ak && e.target.type !== "checkbox") { S.auth.v[ak] = e.target.value; return; }
+    if (e.target.hasAttribute("data-gs")) { gsType(e.target.value); return; }
     if (e.target.hasAttribute("data-cpq")) {   // Compliance drawer search: refresh the groups only, so the field keeps its caret
       S.cpq = e.target.value;
       var cgEl = document.getElementById("cp-groups"); if (cgEl) cgEl.innerHTML = cpGroups();
@@ -2547,6 +2652,13 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var list = document.getElementById("list-" + k); if (list) list.innerHTML = k === "cjur" ? cpMenuList() : menuList(k);
   });
   root.addEventListener("keydown", function (e) {
+    if (e.target.id === "global-search") {   // combobox keys (8 Dec)
+      var gg = S.gs, gn = gg.flat.length;
+      if (e.key === "ArrowDown") { e.preventDefault(); if (!gg.open) { gg.open = true; gsRefresh(); return; } if (gn) { gg.active = Math.min(gg.active + 1, gn - 1); gsSync(); } return; }
+      if (e.key === "ArrowUp") { e.preventDefault(); if (gn) { gg.active = Math.max(gg.active - 1, 0); gsSync(); } return; }
+      if (e.key === "Enter") { e.preventDefault(); if (gn && !gg.loading) gsOpen(gg.flat[gg.active]); return; }
+      if (e.key === "Escape") { e.preventDefault(); if (gg.q) gsType(""); else { gg.open = false; gsRefresh(); e.target.blur(); } return; }
+    }
     var sb = e.target.closest && e.target.closest(".ssel__btn");
     if (sb) {
       var sk = sb.getAttribute("data-v"), so = ACC_OPTS[sk] || [], open = ACC.sel === sk;
@@ -2601,14 +2713,223 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     leave(["nav"], function () { S.navOpen = false; render(); if (then) then(); else focusFk("nav-open"); });
   }
   function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
-  function focusFk(fk) { if (!fk) return; var el = root.querySelector('[data-fk="' + fk + '"]'); if (el) el.focus(); }
+  function focusFk(fk) { if (!fk) return; var el = root.querySelector('[data-fk="' + fk + '"]'); if (el) { gsMute = true; el.focus(); gsMute = false; } }
 
+
+  /* ---------------- global search (8 Dec 2026, claude/global-search-spec.md) ----------------
+     Games and Documents scopes (none = everything, grouped), highlighted matches, up to 6 rows then a scrollbar,
+     loading skeleton, empty states. A result never changes page: it opens the game drawer (on the right tab, the file
+     highlighted) or the jurisdiction drawer over whatever page the user is on. */
+  S.gs = { q: "", scope: "all", open: false, active: 0, loading: false, flat: [] };
+  var GS_RECENT = ["Reaper Riches", "Netherlands", "game rules"], GS_CAP = 50, gsMute = false, gsT1 = 0, gsT2 = 0, gsCold = true;
+  var GS_I = {
+    game: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r=".5"/><circle cx="18" cy="13" r=".5"/></svg>',
+    doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>',
+    x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    arrow: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+    clock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+    find: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    empty: '<svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true"><rect x="14" y="6" width="44" height="56" rx="6" fill="#fafafa" stroke="#c5d0df" stroke-width="2"/><path d="M24 22h24M24 31h18M24 40h12" stroke="#c5d0df" stroke-width="2" stroke-linecap="round"/><circle cx="56" cy="42" r="14" fill="#fff" stroke="#0016eb" stroke-width="3"/><path d="m66 52 10 10" stroke="#0016eb" stroke-width="4" stroke-linecap="round"/><path d="M51 42h10" stroke="#0016eb" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  };
+  function inLib(code) { return GAMES.some(function (g) { return g.code === code; }); }
+  function gsFold(t) { return String(t).split("").map(function (c) { return c.normalize("NFD").charAt(0).toLowerCase(); }).join(""); }
+  function gsStrip(n) { return String(n).replace(/\.[a-z0-9]{2,4}$/i, ""); }
+  function gsMonth(s) { var d = d0(s); return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+  function gsIndex() {
+    var out = [], names = {};
+    GAMES.filter(inGlobal).forEach(function (g) {
+      names[g.name.toLowerCase()] = 1;
+      out.push({ kind: "game", title: g.name, meta: g.studio + " · " + g.code + " · RTP " + g.rtp, dest: isLive(g) ? "Game details" : "Coming " + gsMonth(g.date), art: g.art, go: { t: "game", code: g.code, lib: true } });
+      var js = orderedJur(new Set(g.jur));
+      if (S.global.size) { var mine = js.filter(function (j) { return S.global.has(j.id); }); if (mine.length) js = mine; }   // what the Compliance tab shows
+      js.forEach(function (j) {
+        docsFor(g, j).forEach(function (f) {
+          var nm = gsStrip(f[0]), type = /certificate/i.test(f[0]) ? "Certificate" : /rules|manual/i.test(f[0]) ? "Game rules" : "Document";
+          out.push({ kind: "doc", title: nm.indexOf(g.name) > -1 ? nm : g.name + " — " + nm, meta: type + " · " + j.name + " · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Compliance", go: { t: "gdoc", code: g.code, lib: true, tab: "compliance", file: f[0] } });
+        });
+      });
+      var A = assetsFor(g);
+      (A.docs || []).forEach(function (f) { out.push({ kind: "doc", title: gsStrip(f[0]), meta: "Game sheet · " + fmtTotal(f[2]), ext: f[1], dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", group: "docs", file: f[0] } }); });
+      out.push({ kind: "doc", title: g.name + " — Full promo pack", meta: "Marketing · every asset · " + fmtTotal(A.pack), ext: "ZIP", dest: "Game › Assets", go: { t: "gdoc", code: g.code, lib: true, tab: "assets", file: "__pack" } });
+    });
+    RM_GAMES.forEach(function (x) {   // Roadmap-only games: the feed, minus anything the Library already has
+      var g = x.g; if (inLib(g.code) || names[g.name.toLowerCase()]) return;
+      var rel = x.rel.filter(function (r) { return !S.global.size || S.global.has(r[0]); }); if (!rel.length) return;
+      var ds = rel.map(function (r) { return r[1]; }).sort(), out1 = ds.some(function (d) { return d0(d) <= TODAY; });
+      var up = ds.filter(function (d) { return d0(d) > TODAY; });
+      out.push({ kind: "game", title: g.name, meta: g.studio + " · " + g.code + " · " + (out1 ? "RTP " + g.rtp : "coming " + fmtDate(up[0])), dest: out1 ? "Game details" : "Coming " + gsMonth(up[0]), art: g.art, go: { t: "game", code: g.code, lib: false } });
+    });
+    cpMarkets().forEach(function (j) {
+      cpDocs(j).forEach(function (gr) {
+        gr[2].forEach(function (f) {
+          if (gr[0] === "GAME" && f[3].length < 2) return;   // a single game's certificate is listed with its game
+          out.push({ kind: "doc", title: gsStrip(f[0]), meta: (gr[0] === "GAME" ? "Certificates bundle · " + f[3].length + " games" : gr[1]) + " · " + fmtTotal(f[2]), ext: f[1], dest: j.name + " documents", go: { t: "mdoc", j: j.id, file: f[0] } });
+        });
+      });
+    });
+    return out;
+  }
+  function gsSearch() {
+    var nq = gsFold(S.gs.q.trim()); if (!nq) return { nq: "", games: [], docs: [] };
+    var score = function (d) {
+      var t = gsFold(d.title);
+      if (t.indexOf(nq) === 0) return 0;
+      if ((" " + t).indexOf(" " + nq) > -1) return 1;
+      if (t.indexOf(nq) > -1) return 2;
+      return gsFold(d.meta).indexOf(nq) > -1 ? 3 : -1;
+    };
+    var hits = gsIndex().map(function (d) { return { d: d, s: score(d) }; }).filter(function (x) { return x.s > -1; })
+      .sort(function (a, b) { return a.s - b.s || (a.d.title < b.d.title ? -1 : a.d.title > b.d.title ? 1 : 0); }).map(function (x) { return x.d; });
+    return { nq: nq, games: hits.filter(function (d) { return d.kind === "game"; }), docs: hits.filter(function (d) { return d.kind === "doc"; }) };
+  }
+  function gsCut(text, nq) {
+    var i = nq ? gsFold(text).indexOf(nq) : -1;
+    return i < 0 ? { has: false, h: esc(text) } : { has: true, h: esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + nq.length)) + '</mark>' + esc(text.slice(i + nq.length)) };
+  }
+  function gsPlaceholder() { return S.gs.scope === "games" ? "Search games by name, studio or game code" : S.gs.scope === "docs" ? "Search certificates, game rules, packs" : "Search games, certificates, markets"; }
+  function gsEnd() { return S.gs.q ? '<button type="button" class="gs-clear" data-action="gs-clear" aria-label="Clear search">' + GS_I.x + '</button>' : '<kbd>⌘K</kbd>'; }
+  function gsHeader() {
+    var g = S.gs;
+    return '<div class="gsearch' + (g.open ? ' is-open' : '') + '" id="gsearch"><div class="gs-top">' +
+      '<button type="button" class="gs-back" data-action="gs-close" aria-label="Close search">' + GS_I.back + '</button>' +
+      '<label class="search" role="search">' + I.search +
+      '<input type="text" id="global-search" data-gs="1" data-fk="gs" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="' + g.open + '" aria-controls="gs-list" aria-label="Search the Client Area" placeholder="' + gsPlaceholder() + '" value="' + esc(g.q) + '">' +
+      '<span id="gs-end">' + gsEnd() + '</span></label></div><div id="gs-panel">' + gsPanel() + '</div></div>';
+  }
+  function gsPanel() {
+    var g = S.gs; if (!g.open) { g.flat = []; return ""; }
+    var r = gsSearch(), sc = g.scope, q = g.q.trim(), has = !!r.nq, busy = has && g.loading;
+    var chip = function (key, label, icon, n) {
+      var on = sc === key;
+      return '<button type="button" class="gs-chip" aria-pressed="' + on + '" data-action="gs-scope" data-v="' + key + '">' + icon + label + (has ? '<span class="gs-chip__n">' + (busy ? '–' : n) + '</span>' : '') + (on ? GS_I.x : '') + '</button>';
+    };
+    var h = '<div class="gs-panel"><div class="gs-scope" role="group" aria-label="Search in"><span class="gs-cap">Search in</span>' +
+      chip("games", "Games", GS_I.game, r.games.length) + chip("docs", "Documents", GS_I.doc, r.docs.length) +
+      (sc === "all" ? '<span class="gs-hint">Searching everything</span>' : '') + '</div>';
+    g.flat = [];
+    if (!has) {
+      h += '<div class="gs-body"><div class="gs-rhead"><span class="gs-cap">Recent searches</span></div>' + GS_RECENT.map(function (x) {
+        return '<button type="button" class="gs-recent" data-action="gs-recent" data-v="' + esc(x) + '">' + GS_I.clock + esc(x) + '</button>'; }).join("") + '</div>';
+    } else if (busy) {
+      h += '<div class="gs-body" aria-live="polite"><span class="sr">Searching…</span>' + [["58%", "36%"], ["44%", "30%"], ["66%", "40%"], ["50%", "28%"]].map(function (w) {
+        return '<div class="gs-row" style="cursor:default"><span class="gs-media"><span class="gs-sk gs-art"></span></span><span class="gs-txt" style="display:flex;flex-direction:column;gap:6px"><span class="gs-sk" style="height:12px;width:' + w[0] + '"></span><span style="display:flex;justify-content:space-between;gap:8px"><span class="gs-sk" style="height:10px;width:' + w[1] + '"></span><span class="gs-sk" style="height:10px;width:96px"></span></span></span></div>'; }).join("") + '</div>';
+    } else {
+      var groups = sc === "all" ? [["Games", r.games, GS_I.game], ["Documents", r.docs, GS_I.doc]].filter(function (x) { return x[1].length; })
+                                : [[sc === "games" ? "Games" : "Documents", sc === "games" ? r.games : r.docs, ""]];
+      var total = groups.reduce(function (t, x) { return t + x[1].length; }, 0);
+      if (!total) {
+        var all = r.games.length + r.docs.length, other = sc === "games" ? r.docs.length : r.games.length, cross = sc !== "all" && all > 0;
+        h += '<div class="gs-empty" role="status">' + GS_I.empty +
+          '<h3>' + (cross ? 'No ' + (sc === "games" ? 'games' : 'documents') + ' match “' + esc(q) + '”' : 'No results for “' + esc(q) + '”') + '</h3>' +
+          '<p>' + (cross ? 'But ' + other + ' ' + (sc === "games" ? 'document' : 'game') + (other === 1 ? ' does' : 's do') + '. Check the spelling, or search everything.' : 'Check the spelling, or try a game name, studio, game code or market.') + '</p>' +
+          (cross ? '<button type="button" class="btn btn--md btn--outlined" data-action="gs-scope" data-v="' + sc + '"><span>search everything</span></button>' : '<button type="button" class="linkbtn" data-action="gs-browse">browse the library</button>') + '</div>';
+      } else {
+        if (g.active >= Math.min(total, GS_CAP * groups.length)) g.active = 0;
+        var rowH = window.matchMedia("(max-width: 960px)").matches ? 64 : 56, heads = sc === "all" ? groups.length : 0;
+        var max = Math.max(rowH * 3, Math.min(rowH * 6 + heads * 32, window.innerHeight - 200));
+        h += '<div class="gs-body"><div class="gs-list" id="gs-list" role="listbox" aria-label="Search results" style="max-height:' + max + 'px">';
+        groups.forEach(function (gr) {
+          var shown = gr[1].slice(0, GS_CAP);
+          h += '<div role="group" aria-label="' + gr[0] + '">' + (sc === "all" ? '<div class="gs-head" aria-hidden="true">' + gr[2] + gr[0] + ' <span>' + gr[1].length + '</span></div>' : '');
+          shown.forEach(function (d) {
+            var i = g.flat.length; g.flat.push(d);
+            var t = gsCut(d.title, r.nq), m = gsCut(d.meta, t.has ? "" : r.nq), on = i === g.active;
+            var media = d.kind === "game" ? '<span class="gs-art" style="background:linear-gradient(135deg,' + d.art[0] + ',' + d.art[1] + ')"></span>' : '<span class="gs-file">' + esc(String(d.ext).replace(/^(DOC|XLS|PPT)X$/, "$1").slice(0, 4)) + '</span>';
+            h += '<div class="gs-row' + (on ? ' is-active' : '') + '" id="gs-o' + i + '" role="option" aria-selected="' + on + '" data-action="gs-open" data-v="' + i + '" aria-label="' + esc(d.title + ', opens ' + d.dest) + '">' +
+              '<span class="gs-media" aria-hidden="true">' + media + '</span><span class="gs-txt"><b>' + t.h + '</b><span class="gs-sub"><span class="gs-meta">' + m.h + '</span>' +
+              '<span class="gs-dest">' + GS_I.arrow + esc(d.dest) + '</span></span></span></div>';
+          });
+          if (gr[1].length > GS_CAP) h += '<p class="gs-more">Showing the first ' + GS_CAP + ' of ' + gr[1].length + ' ' + gr[0].toLowerCase() + '. Keep typing to narrow it.</p>';
+          h += '</div>';
+        });
+        h += '</div><div class="gs-track" aria-hidden="true" hidden><div class="gs-thumb"></div></div></div><div class="gs-foot"><span class="gs-foot__keys"><kbd>↑</kbd><kbd>↓</kbd><i>navigate</i><kbd>↵</kbd><i>open</i><kbd>esc</kbd><i>close</i></span><span aria-live="polite">' + total + ' result' + (total === 1 ? '' : 's') + '</span></div>';
+      }
+    }
+    return h + '</div>';
+  }
+  function gsRefresh() {
+    var box = document.getElementById("gsearch"); if (!box) return;
+    box.classList.toggle("is-open", S.gs.open);
+    var inp = document.getElementById("global-search");
+    if (inp) { inp.setAttribute("aria-expanded", S.gs.open); inp.placeholder = gsPlaceholder(); }
+    document.getElementById("gs-end").innerHTML = gsEnd();
+    document.getElementById("gs-panel").innerHTML = gsPanel();
+    gsSync(false); gsBar();
+  }
+  function gsBar() {
+    var l = document.getElementById("gs-list"), tr = l && l.parentNode.querySelector(".gs-track"); if (!tr) return;
+    var over = l.scrollHeight > l.clientHeight + 1; tr.hidden = !over; if (!over) return;
+    var th = tr.firstChild, h = Math.max(24, l.clientHeight * l.clientHeight / l.scrollHeight);
+    th.style.height = h + "px"; th.style.transform = "translateY(" + Math.round((l.clientHeight - h) * l.scrollTop / (l.scrollHeight - l.clientHeight)) + "px)";
+  }
+  root.addEventListener("scroll", function (e) { if (e.target.id === "gs-list") gsBar(); }, true);
+  root.addEventListener("pointerdown", function (e) {   // drag the thumb
+    var th = e.target.closest && e.target.closest(".gs-thumb"); if (!th) return;
+    var l = document.getElementById("gs-list"), y0 = e.clientY, s0 = l.scrollTop, h = th.offsetHeight;
+    var k = (l.scrollHeight - l.clientHeight) / Math.max(1, l.clientHeight - h);
+    th.classList.add("is-drag"); e.preventDefault();
+    function mv(ev) { l.scrollTop = s0 + (ev.clientY - y0) * k; }
+    function up() { th.classList.remove("is-drag"); document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); }
+    document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up);
+  });
+  function gsSync(noScroll) {
+    var a = S.gs.active, inp = document.getElementById("global-search"), list = document.getElementById("gs-list");
+    root.querySelectorAll(".gs-row[data-v]").forEach(function (rw) { var on = +rw.getAttribute("data-v") === a; rw.classList.toggle("is-active", on); rw.setAttribute("aria-selected", on); });
+    if (inp) { if (list && S.gs.flat.length) inp.setAttribute("aria-activedescendant", "gs-o" + a); else inp.removeAttribute("aria-activedescendant"); }
+    if (!list || noScroll) return;
+    var rw = document.getElementById("gs-o" + a); if (!rw) return;
+    var head = S.gs.scope === "all" ? 32 : 0, top = rw.offsetTop, bot = top + rw.offsetHeight;
+    if (top - head < list.scrollTop) list.scrollTop = Math.max(0, top - head);
+    else if (bot > list.scrollTop + list.clientHeight) list.scrollTop = bot - list.clientHeight;
+  }
+  function gsFocus() { var i = document.getElementById("global-search"); if (i && document.activeElement !== i) { gsMute = true; i.focus(); gsMute = false; } }
+  function gsType(v) {
+    S.gs.q = v; S.gs.open = true; S.gs.active = 0;
+    clearTimeout(gsT1); clearTimeout(gsT2);
+    var inp = document.getElementById("global-search"); if (inp && inp.value !== v) inp.value = v;
+    if (!v.trim()) { S.gs.loading = false; gsCold = true; gsRefresh(); return; }
+    document.getElementById("gs-end").innerHTML = gsEnd();
+    // a simulated server: the first query after opening is slow enough to show the skeleton, later ones answer in under 300 ms,
+    // so the previous results stay until the new ones arrive and nothing flickers
+    var wait = gsCold ? 650 : 180; gsCold = false;
+    gsT1 = setTimeout(function () { S.gs.loading = true; gsRefresh(); }, 300);
+    gsT2 = setTimeout(function () { clearTimeout(gsT1); S.gs.loading = false; gsRefresh(); }, wait);
+  }
+  function gsOpen(d) {
+    if (!d) return;
+    var go = d.go;
+    clearTimeout(gsT1); clearTimeout(gsT2); S.gs.loading = false;
+    S.gs.open = false; S.open = null; S.scopeOpen = false; S.preview = null; S.toast = null; S.jobs = {}; S.rm.pop = null; S.navOpen = false;
+    var inp = document.getElementById("global-search"); if (inp) inp.blur();
+    if (go.t === "mdoc") { S.drawer = null; cpOpen(go.j); S.cpBack = "gs"; S.hl = go.file; S.gsFrom = d.title; }
+    else {
+      S.cpd = null; S.dBack = "gs"; S.drawer = go.code; S.dLib = !!go.lib; S.dtab = go.tab || "overview"; S.dregion = null; S.drtp = "default";
+      S.dopen = new Set(go.group ? [go.group] : []); S.hl = go.file || null; S.hlTab = go.tab || null; S.gsFrom = go.file ? d.title : null;
+    }
+    render(); focusFk("drawer-x");
+    var hl = root.querySelector(".drawer .is-hl"); if (hl) hl.scrollIntoView({ block: "center" });
+  }
+  root.addEventListener("focusin", function (e) { if (e.target.id === "global-search" && !gsMute && !S.gs.open) { S.gs.open = true; gsRefresh(); } });
+  root.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".gs-panel")) e.preventDefault(); });   // keep the caret in the field
+  root.addEventListener("mouseover", function (e) {
+    var rw = e.target.closest && e.target.closest(".gs-row[data-v]"); if (!rw) return;
+    var i = +rw.getAttribute("data-v"); if (i !== S.gs.active) { S.gs.active = i; gsSync(true); }
+  });
+  document.addEventListener("keydown", function (e) {   // ⌘K / Ctrl+K anywhere, "/" outside a field
+    if (!S.authed || S.modal || S.preview) return;
+    var typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+    if (((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) || (e.key === "/" && !typing)) {
+      var inp = document.getElementById("global-search"); if (!inp) return;
+      e.preventDefault(); inp.focus(); inp.select();
+    }
+  });
   var SCREENS = NAV.map(function (n) { return n[0]; });
   function route() {
     var h = (location.hash || "").replace("#", "");
     var cm = h.match(/^compliance\/(.+)$/), cid = cm && decodeURIComponent(cm[1]);   // a shared link opens that market's drawer (29 Nov)
     S.screen = cid && JMAP[cid] ? "compliance" : SCREENS.indexOf(h) > -1 ? h : "library";
-    S.open = null; S.scopeOpen = false; S.drawer = null; S.navOpen = false; S.cpd = null;
+    S.open = null; S.scopeOpen = false; S.drawer = null; S.navOpen = false; S.cpd = null; S.gs.open = false;
     if (cid && JMAP[cid]) { S.cpBack = null; cpOpen(cid); }   // picking a page closes the mobile menu
     render();
   }
