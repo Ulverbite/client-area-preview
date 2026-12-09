@@ -951,7 +951,7 @@ select.field__input { padding-right: 48px; cursor: pointer; }
 .agroup.is-dim .agroup__toggle, .agroup.is-dim .agroup__meta { opacity: .55; }   /* the actions keep Icon Button Disabled as is, no extra fade */
 .cp-none { margin: -4px 16px 16px 40px; font-size: 12px; line-height: 16px; color: var(--text-body-light); }
 mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weight: 700; border-radius: 2px; }
-.cp-nomatch { margin: 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--text-body-light); }
+.cp-nomatch { margin: 24px 24px 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--text-body-light); }
 .cp-nomatch .linkbtn { font-size: 14px; line-height: 20px; }
 @media (max-width: 560px) { .dkv--jur .dkv__txt { right: 120px; } .dkv__flag { width: 75px; height: 50px; bottom: 29px; } }
 /* Batch select (30 Nov): a checkbox per row and a select-all per group, then the Library's selection bar pinned in the drawer */
@@ -975,6 +975,10 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .gsearch .search { width: 100%; max-width: none; flex: 1; }
 #gs-end { display: contents; }
 .gs-clear { flex: none; width: 32px; height: 32px; margin: -4px -4px -4px 0; display: grid; place-items: center; border: 0; border-radius: 9999px; background: var(--surface-layer-strong); color: var(--text-body-dark); cursor: pointer; padding: 0; }
+.cp-search:has(input:placeholder-shown) .cp-q-x { display: none; }   /* compliance drawer search: clear button only while there is a query (9 Dec, as global search) */
+.cp-q-x { position: absolute; right: 4px; top: 4px; margin: 0; }
+.cp-q-x svg { position: static; width: 16px; height: 16px; color: inherit; }
+.cp-search input { padding-right: 44px; }
 .gs-back { display: none; flex: none; width: 44px; height: 44px; place-items: center; border: 0; background: transparent; color: var(--text-body-dark); cursor: pointer; padding: 0; }
 .gs-panel { position: absolute; top: calc(100% + 8px); left: 0; right: 0; min-width: 520px; z-index: 46; background: var(--surface-background); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: var(--shadow-dropdown); overflow: hidden; animation: gs-in var(--duration-150, 150ms) var(--ease-enter, ease-out); }
 @keyframes gs-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -2204,7 +2208,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
             '<button type="button" class="ibtn ibtn--strong" data-tip="Download" aria-label="Download ' + nm + ' (' + fmtBytes(f[2]) + ')" data-action="dl" data-v="' + nm + '">' + I.dl + '</button></div></div>';
         }).join("") + '</div></div>';
     }).join("") + '</div>';
-    if (q && !any) h += '<p class="cp-nomatch">No documents match “' + esc(S.cpq.trim()) + '”. Search covers file names, game names and game codes. <button type="button" class="linkbtn" data-action="cp-q-clear" data-fk="cp-q-clear">clear search</button></p>';
+    if (q && !any) h += '<p class="cp-nomatch">No documents match “' + esc(S.cpq.trim()) + '”. Search covers file names, game names and game codes.</p>';   /* 9 Dec: no link here; the field has its own clear button, as in global search */
     return h;
   }
   function cpResult() {
@@ -2223,8 +2227,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var size = sel.reduce(function (t, x) { return t + x[0][2]; }, 0), busy = S.jobs.sel && S.jobs.sel.status === "busy", n = sel.length;
     return '<div class="selbar" role="region" aria-label="Selected documents">' +
       '<span class="selbar__meta"><b aria-live="polite">' + n + ' document' + (n > 1 ? 's' : '') + ' selected</b><span>' + fmtTotal(size) + (hidden ? ' · ' + hidden + ' hidden by search' : '') + '</span></span>' +
-      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertout" data-action="copy" data-v="Link to a ZIP of ' + n + ' document' + (n === 1 ? '' : 's') + '" data-fk="cp-sel-copy" title="One link that downloads the selected documents as a ZIP"><span>copy link to ZIP</span></button>' +
-      '<button type="button" class="btn btn--md btn--tertiary" data-action="cp-seldl" data-fk="cp-sel-dl"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + (busy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : '<span>download as ZIP</span>') + '</button></div>' +
+      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertout" data-action="copy" data-v="Link to a ZIP of ' + n + ' document' + (n === 1 ? '' : 's') + '" data-fk="cp-sel-copy" title="One link that downloads the selected documents as a ZIP"><span>copy link to zip</span></button>' +
+      '<button type="button" class="btn btn--md btn--tertiary" data-action="cp-seldl" data-fk="cp-sel-dl"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + (busy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : '<span>download as zip</span>') + '</button></div>' +
       '<button type="button" class="xsel" aria-label="Clear selection" data-action="cp-selclear" data-fk="cp-sel-clear">' + I.x + '</button></div>';
   }
   function cpDrawer() {
@@ -2237,7 +2241,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       ? '<div class="empty" style="padding:48px 24px"><h2 style="font-size:16px;line-height:20px">Nothing published for ' + esc(j.name) + ' yet</h2><p style="font-size:14px;line-height:20px">Documents appear here as soon as Bragg publishes them. Your account manager can tell you what’s on the way.</p></div>'
       : '<div class="apack"><span class="apack__icon">' + I.box + '</span><div class="apack__txt"><b>All ' + esc(j.name) + ' documents</b><span>ZIP · ' + total + ' files · ' + fmtTotal(size) + ' · every document for ' + esc(j.name) + ' in one file</span></div>' +
           '<button type="button" class="btn btn--md btn--brand" data-action="cp-full" data-fk="cp-full" aria-label="Download all ' + esc(j.name) + ' documents, ZIP"' + (fullBusy ? ' disabled aria-busy="true"' : '') + '>' + (fullBusy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : I.download + '<span>download</span>') + '</button></div>' +
-        '<div class="menu__search cp-search">' + I.search + '<label class="sr" for="cpq">Search documents</label><input id="cpq" data-cpq="1" data-fk="cpq" type="text" placeholder="Search file names, games or game codes" autocomplete="off" value="' + esc(S.cpq || "") + '"></div>' +
+        '<div class="menu__search cp-search">' + I.search + '<label class="sr" for="cpq">Search documents</label><input id="cpq" data-cpq="1" data-fk="cpq" type="text" placeholder="Search file names, games or game codes" autocomplete="off" value="' + esc(S.cpq || "") + '"><button type="button" class="gs-clear cp-q-x" data-action="cp-q-clear" data-fk="cp-q-clear" aria-label="Clear search">' + I.x + '</button></div>' +
         '<section class="dsec"><h3 class="dlabel" style="display:flex;justify-content:space-between;align-items:baseline">documents by type <span class="cp-res" id="cp-res" role="status">' + cpResult() + '</span></h3><div id="cp-groups">' + cpGroups() + '</div></section>';
     return '<div class="dscrim" data-action="cp-close"></div><aside class="drawer' + (S.cpsel.size ? ' has-sel' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(j.name) + ' compliance documents">' +
       '<div class="dkv dkv--jur">' + jflag(j, 'dkv__wash') + '<span class="dkv__legib" aria-hidden="true"></span><div class="dkv__txt"><h2>' + esc(j.name) + '</h2><span class="dkv__studio">' + esc(j.region) + ' · ' + esc(j.id) + '</span><span class="dkv__status">' + (total ? total + ' documents · updated ' + cpUpdated(j) : 'No documents yet') + '</span></div>' +
