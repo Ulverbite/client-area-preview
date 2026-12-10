@@ -573,7 +573,7 @@ html:has(.dscrim, .scrim, .pv-scrim) { overflow: hidden; }
   .selbar .menu { left: 0; right: 0; width: auto; }
   /* save bar on a phone, Figma Selection Bar Type=Save Changes, Layout=Sheet (23 Nov): meta on top, discard over save changes at full width, 24 between, 12 between the buttons */
   .selbar.savebar { flex-direction: column; align-items: stretch; width: 100%; padding: 16px; border-radius: 24px 24px 0 0; gap: 24px; }
-  .savebar .selbar__acts { flex-direction: column; gap: 12px; }
+  .savebar .selbar__acts { flex-direction: column; gap: 12px; }   /* save changes (white) on top, discard below */
   .savebar .btn { width: 100%; flex: none; }
 }
 .savebar .selbar__acts { gap: 12px; }   /* Figma Type=Save Changes: 12 between discard and save changes (23 Nov) */
@@ -967,7 +967,17 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .cp-selwrap .selbar { gap: 16px; }
 .cp-selwrap .selbar__acts { gap: 12px; }
 .drawer.has-sel .dbody { padding-bottom: 112px; }
-@media (max-width: 560px) { .cp-selwrap .selbar { flex-wrap: wrap; border-radius: 24px; justify-content: space-between; } }
+/* Phone: Figma Selection Bar Type=Documents, Layout=Sheet (9 Dec): docked to the bottom, top corners rounded, meta + close on top,
+   download as zip (white) over copy link to zip, full width, 24 under the header row, 12 between the buttons */
+@media (max-width: 600px) {
+  .cp-selwrap { bottom: 0; padding: 0; }
+  .cp-selwrap .selbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "meta close" "acts acts"; align-items: center; row-gap: 24px; column-gap: 16px; width: 100%; border-radius: 24px 24px 0 0; padding: 16px 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+  .cp-selwrap .selbar__meta { grid-area: meta; }
+  .cp-selwrap .selbar .xsel { grid-area: close; }
+  .cp-selwrap .selbar__acts { grid-area: acts; flex-direction: column; align-items: stretch; gap: 12px; }
+  .cp-selwrap .selbar .btn { width: 100%; }
+  .drawer.has-sel .dbody { padding-bottom: 200px; }
+}
 
 /* ---------------- Global search (8 Dec 2026, claude/global-search-spec.md) ---------------- */
 .gsearch { position: relative; flex: 0 1 600px; min-width: 0; max-width: 640px; }
@@ -1352,8 +1362,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var d = accDirty(); if (!d.length) return "";
     return '<div class="selbar-wrap"><div class="selbar savebar" role="region" aria-label="Unsaved changes">' +
       '<span class="selbar__meta"><b>Unsaved changes</b><span>' + d.join(" · ") + '</span></span>' +
-      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertout" data-action="acc-discard" data-fk="acc-discard"><span>discard</span></button>' +
-      '<button type="button" class="btn btn--md btn--tertiary" data-action="acc-save" data-fk="acc-save"><span>save changes</span></button></div></div></div>';
+      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertiary" data-action="acc-save" data-fk="acc-save"><span>save changes</span></button>' +
+      '<button type="button" class="btn btn--md btn--tertout" data-action="acc-discard" data-fk="acc-discard"><span>discard</span></button></div></div></div>';   /* 9 Dec: main action first, as every Figma Selection Bar variant */
   }
   function syncSavebar() {
     var box = document.getElementById("accbar"); if (!box) return;
@@ -1611,8 +1621,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   }
   function titleRow() {
     var acts = S.view === "portfolio"
-      ? '<div class="title-row__actions"><button type="button" class="btn btn--md btn--outlined" data-action="export" data-v="CSV" data-fk="exp-csv">' + I.download + '<span>Export csv</span></button>' +
-        '<button type="button" class="btn btn--md btn--primary" data-action="export" data-v="XLSX" data-fk="exp-xlsx">' + I.download + '<span>Export xlsx</span></button></div>'
+      ? '<div class="title-row__actions"><button type="button" class="btn btn--md btn--outlined" data-action="export" data-v="CSV" data-fk="exp-csv">' + I.download + '<span>Export csv</span></button></div>'   /* 10 Dec: no xlsx export */
       : '';
     return '<div class="title-row"><h1>library</h1>' + acts + '</div>';
   }
@@ -2227,8 +2236,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     var size = sel.reduce(function (t, x) { return t + x[0][2]; }, 0), busy = S.jobs.sel && S.jobs.sel.status === "busy", n = sel.length;
     return '<div class="selbar" role="region" aria-label="Selected documents">' +
       '<span class="selbar__meta"><b aria-live="polite">' + n + ' document' + (n > 1 ? 's' : '') + ' selected</b><span>' + fmtTotal(size) + (hidden ? ' · ' + hidden + ' hidden by search' : '') + '</span></span>' +
-      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertout" data-action="copy" data-v="Link to a ZIP of ' + n + ' document' + (n === 1 ? '' : 's') + '" data-fk="cp-sel-copy" title="One link that downloads the selected documents as a ZIP"><span>copy link to zip</span></button>' +
-      '<button type="button" class="btn btn--md btn--tertiary" data-action="cp-seldl" data-fk="cp-sel-dl"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + (busy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : '<span>download as zip</span>') + '</button></div>' +
+      '<div class="selbar__acts"><button type="button" class="btn btn--md btn--tertiary" data-action="cp-seldl" data-fk="cp-sel-dl"' + (busy ? ' disabled aria-busy="true"' : '') + '>' + (busy ? '<span class="spin" aria-hidden="true"></span><span>preparing…</span>' : '<span>download as zip</span>') + '</button>' +
+      '<button type="button" class="btn btn--md btn--tertout" data-action="copy" data-v="Link to a ZIP of ' + n + ' document' + (n === 1 ? '' : 's') + '" data-fk="cp-sel-copy" title="One link that downloads the selected documents as a ZIP"><span>copy link to zip</span></button></div>' +   /* 9 Dec: download first, as Figma Type=Documents */
       '<button type="button" class="xsel" aria-label="Clear selection" data-action="cp-selclear" data-fk="cp-sel-clear">' + I.x + '</button></div>';
   }
   function cpDrawer() {
