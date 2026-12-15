@@ -1083,6 +1083,13 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .dash-car__track { display: flex; height: 100%; transition: transform .32s cubic-bezier(.2,.7,.3,1); }
 .dash-car__slide { flex: 0 0 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: block; }
 .dash-car__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dash-car__arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; }   /* the Roadmap calendar's arrow (cal__nav), reused (15 Dec): chevron only at rest, circle on hover */
+.dash-car .dash-car__arrow { color: #fff; background: transparent; filter: drop-shadow(0 0 2px rgba(0,0,0,.5)) drop-shadow(0 1px 4px rgba(0,0,0,.35)); transition: background-color .15s; }   /* on artwork: white chevron with a soft shadow */
+.dash-car .dash-car__arrow { width: 44px; height: 44px; }   /* 44 target on a banner (the calendar's is 36 in a toolbar) */
+.dash-car .dash-car__arrow svg { width: 32px; height: 32px; stroke-width: 2.2; }
+.dash-car .dash-car__arrow:hover { background: #00000080; filter: none; }   /* hover: Black/50 circle, as the calendar's layer-strong circle */
+.dash-car .dash-car__arrow:focus-visible { outline: none; background: #00000080; filter: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--border-highlight); }
+.dash-car__arrow--prev { left: 16px; } .dash-car__arrow--next { right: 16px; }
 .dash-car__slide:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px var(--border-highlight); }
 .dash-car__dots { display: flex; justify-content: center; align-items: center; height: 24px; margin-top: 12px; }
 .dash-car__dot { display: grid; place-items: center; height: 24px; padding: 0 4px; border: 0; background: none; cursor: pointer; }
@@ -1108,6 +1115,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
 .dash-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 24px; padding: 8px 16px 12px; }
 .dash-list .lrow { min-width: 0; height: 82px; box-sizing: border-box; padding: 8px 16px; border-bottom: 1px solid var(--border-very-subtle); }
 .dash-list .lrow + .lrow { border-top: 0; }
+.dash-list .lrow--colend { border-bottom: 0; }   /* no divider under the last row of each column (15 Dec) */
+@media (max-width: 1100px) { .dash-list .lrow--colend { border-bottom: 1px solid var(--border-very-subtle); } .dash-list .lrow:last-child { border-bottom: 0; } }
 .dash-list .rl-game { flex: 1 1 auto; min-width: 0; }
 .dash-list .rl-v { flex: 0 0 104px; min-width: 0; }
 .dash-list .thumb { transition: transform .2s; }
@@ -1532,7 +1541,10 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
         DASH_BANNERS.map(function (b, k) {
           return '<button type="button" class="dash-car__slide" aria-roledescription="slide" aria-label="' + esc((k + 1) + ' of ' + n + ': ' + b.name + ', coming soon. Open game details') + '"' + (k === D.slide ? '' : ' tabindex="-1" aria-hidden="true"') +
             ' data-action="open-drawer" data-v="' + b.code + '" data-fk="dban-' + k + '"><img src="' + b.src + '" alt=""></button>';
-        }).join("") + '</div></div>';
+        }).join("") + '</div>' +
+        (n > 1 ? '<button type="button" class="cal__nav dash-car__arrow dash-car__arrow--prev" data-action="dash-car" data-v="-1" data-fk="dcar-prev" aria-label="Previous campaign">' + I.pvPrev + '</button>' +
+                 '<button type="button" class="cal__nav dash-car__arrow dash-car__arrow--next" data-action="dash-car" data-v="1" data-fk="dcar-next" aria-label="Next campaign">' + I.pvNext + '</button>' : '') +
+        '</div>';
       if (n > 1) h += '<div class="dash-car__dots" role="group" aria-label="Choose a campaign">' + DASH_BANNERS.map(function (b, k) {
           return '<button type="button" class="dash-car__dot" data-action="dash-dot" data-v="' + k + '" data-fk="ddot-' + k + '" aria-label="' + esc('Show campaign ' + (k + 1) + ' of ' + n + ': ' + b.name) + '" aria-current="' + (k === D.slide) + '"><i><b style="width:' + (k === D.slide ? (D.stopped ? 100 : D.el / DASH_SLIDE_MS * 100) : 0) + '%"></b></i></button>';
         }).join("") + '</div>';
@@ -1553,9 +1565,10 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     if (!top.length) {
       h += '<div class="dash-empty"><span class="dash-empty__icon">' + I_CAL.replace('width="16" height="16"', 'width="28" height="28"') + '</span><h3>No releases scheduled for ' + esc(mj.name) + ' yet</h3><p>Releases appear here as soon as Bragg schedules them for this market. Your account manager can tell you what is planned.</p></div>';
     } else {
-      h += '<div class="dash-list" style="grid-template-rows:repeat(' + Math.ceil(top.length / 2) + ',auto)">' + top.map(function (e) {   // the Roadmap list row: date, game, volatility (14 Dec)
+      var perCol = Math.ceil(top.length / 2);
+      h += '<div class="dash-list" style="grid-template-rows:repeat(' + perCol + ',auto)">' + top.map(function (e, k) {   // the Roadmap list row: date, game, volatility (14 Dec)
         var d = d0(e.date), g = e.g, v = VOL_STEP[g.vol] || 0;
-        return '<div class="lrow" tabindex="0" data-action="open-drawer" data-v="' + g.code + '" data-fk="drow-' + g.code + '" aria-label="' + esc(g.name + ', ' + g.studio + ', releases ' + fmtDate(e.date)) + '">' +
+        return '<div class="lrow' + ((k + 1) % perCol === 0 || k === top.length - 1 ? ' lrow--colend' : '') + '" tabindex="0" data-action="open-drawer" data-v="' + g.code + '" data-fk="drow-' + g.code + '" aria-label="' + esc(g.name + ', ' + g.studio + ', releases ' + fmtDate(e.date)) + '">' +
           '<span class="rl-date"><b>' + String(d.getDate()).padStart(2, "0") + ' ' + MONTHS[d.getMonth()].toLowerCase() + '</b><span>' + d.getFullYear() + '</span></span>' +
           '<span class="rl-game"><span class="thumb" style="background:linear-gradient(135deg,' + g.art[0] + ',' + g.art[1] + ')"></span><span class="c-game"><b>' + esc(g.name) + '</b><span class="studio">' + esc(g.studio) + '</span></span></span>' +
           '<span class="rl-col rl-v">' + (v ? g.vol.toLowerCase() + volMeter(g.vol) : '/') + '</span></div>';
@@ -2684,6 +2697,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
     switch (a) {
       case "nav": location.hash = v; return;
       case "dash-dot": dashDot(+v, false); return;
+      case "dash-car": dashDot((S.dash.slide + (+v) + DASH_BANNERS.length) % DASH_BANNERS.length, false); return;
       case "dash-bh": dashBh(+v); return;
       case "dash-market": if (S.dash.market !== v) { S.dash.market = v; render(); focusFk("dmc-" + v); } return;
       case "dash-roadmap": e.preventDefault(); S.rm.market = dashMarket(); location.hash = "roadmap"; return;
