@@ -1502,7 +1502,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   // Big hitters: picked and ordered by Game Ops; manual order beats date
   var DASH_BIG = ["ASL_HLI", "INM_MMD", "ASL_TBU", "INM_KMM", "INM_CTX"];
   var DASH_STEP = 344, DASH_SLIDE_MS = 6000;
-  S.dash = { slide: 0, el: 0, stopped: false, hover: false, market: null, bh: 0 };
+  S.dash = { slide: 0, el: 0, stopped: false, market: null, bh: 0 };
   // Markets: the header's choice A to Z by display name (brief, 14 Dec); with none chosen, Malta (MGA). Markets with 0 upcoming stay listed.
   function dashMarkets() {
     if (!S.global.size) return [JMAP.MT];
@@ -1544,7 +1544,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       return '<button type="button" class="mchip" data-action="dash-market" data-v="' + j.id + '" data-fk="dmc-' + j.id + '" aria-pressed="' + (j.id === m) + '"><span class="flag" aria-hidden="true">' + flagSvg(j.flag) + '</span><span>' + esc(j.name) + '</span><span class="mchip__n">' + dashUpcoming(j.id, all).length + '</span></button>';
     }).join("");
     var note = !S.global.size ? '<span class="dash-note">Shown by default until you choose the markets you work in. <a href="#" data-action="open-global" data-fk="dchoose">choose yours</a></span>'
-      : ms.length > 1 ? '<span class="dash-note dash-note--end">Your ' + ms.length + ' jurisdictions, A to Z</span>' : '';
+      : '';
     var rng = top.length ? (function () { var a = d0(top[0].date), b = d0(top[top.length - 1].date); return (a.getFullYear() === b.getFullYear() ? a.getDate() + " " + MONTHS[a.getMonth()] : fmtDate(top[0].date)) + " – " + fmtDate(top[top.length - 1].date); })() : "Nothing scheduled yet";
     var lead = !top.length ? '<strong>0</strong> releases in ' + esc(mj.name) : list.length <= 10 && list.length < 10 ? '<strong>All ' + list.length + '</strong> upcoming releases in ' + esc(mj.name) : '<strong>Next 10</strong> releases in ' + esc(mj.name);
     h += '<div class="dash-head"><h2>upcoming releases</h2><a class="dash-link" href="#roadmap" data-action="dash-roadmap" data-fk="droad">view full roadmap' + I_ARROW + '</a></div>' +
@@ -1592,12 +1592,14 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   }
   setInterval(function () {
     var D = S.dash;
-    if (!S.authed || S.screen !== "dashboard" || D.stopped || D.hover || document.hidden || reduceMotion.matches || S.drawer || S.modal || S.preview || DASH_BANNERS.length < 2) return;
+    if (!S.authed || S.screen !== "dashboard" || D.stopped || document.hidden || reduceMotion.matches || S.drawer || S.modal || S.preview || DASH_BANNERS.length < 2) return;
+    var car = root.querySelector(".dash-car");
+    if (!car || car.querySelector(":focus-visible")) return;   // no pause on hover (15 Dec); keyboard focus on a dot still pauses
     D.el += 100;
     if (D.el >= DASH_SLIDE_MS) { D.el = 0; D.slide = (D.slide + 1) % DASH_BANNERS.length; }
     dashSync();
   }, 100);
-  function dashDot(k, focus) { var D = S.dash; D.slide = k; D.el = 0; D.stopped = true; dashSync(); if (focus) focusFk("ddot-" + k); }
+  function dashDot(k, focus) { var D = S.dash; D.slide = k; D.el = 0; dashSync(); if (focus) focusFk("ddot-" + k); }   // jump and restart the 6 s; autoplay carries on (15 Dec)
   // Big hitters: endless; after passing a full set the track jumps back by one set without a transition
   var dashBhT = 0;
   function dashBh(d) {
@@ -1618,11 +1620,6 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       if (on) { c.removeAttribute("aria-hidden"); b.removeAttribute("tabindex"); } else { c.setAttribute("aria-hidden", "true"); b.setAttribute("tabindex", "-1"); }
     });
   }
-  // pause the carousel while the pointer is over it or focus is inside it (no re-render)
-  root.addEventListener("pointerover", function (e) { if (e.target.closest && e.target.closest(".dash-car")) S.dash.hover = true; });
-  root.addEventListener("pointerout", function (e) { var c = e.target.closest && e.target.closest(".dash-car"); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) S.dash.hover = false; });
-  root.addEventListener("focusin", function (e) { if (e.target.closest && e.target.closest(".dash-car")) S.dash.hover = true; });
-  root.addEventListener("focusout", function (e) { var c = e.target.closest && e.target.closest(".dash-car"); if (c && !(e.relatedTarget && c.contains(e.relatedTarget))) S.dash.hover = false; });
 
   /* ---------------- render: roadmap (19 Nov draft, claude/roadmap.md) ---------------- */
   // Release data: bragg.group/roadmap.json as read on 19 Nov 2026 (115 games, a date per game per jurisdiction).
