@@ -704,8 +704,13 @@ html:has(.dscrim, .scrim, .pv-scrim) { overflow: hidden; }
 .auth__wrap { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: 48px 0; }
 .auth__wrap--top { align-items: flex-start; padding-top: 74px; }
 .auth__form { flex: 0 1 372px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
-.auth__right { background: var(--surface-foreground); display: grid; place-items: center; }
-.auth__logo { width: 320px; height: auto; display: block; }
+.auth__right { position: relative; isolation: isolate; overflow: hidden; margin: 16px 16px 16px 0; border-radius: 24px;
+  /* Matched to Bragg Elevate's sign-in panel (elevate.bragg.group, 17 Dec): near-black with a blue glow from the bottom right */
+  background: radial-gradient(80% 120% at 100% 100%, var(--surface-primary) 0%, transparent 100%), radial-gradient(40% 50% at 100% 100%, #5c6cff8c 0%, #5c6cff00 100%) /* text-primary-on-color at 55% */, var(--surface-foreground); }   /* tokens: surface-primary, surface-foreground (Elevate uses #0a0a0a) */
+.auth__right::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;   /* 48px grid in white 7%, fading out away from the glow */
+  background: linear-gradient(#ffffff1a 1px, transparent 1px), linear-gradient(90deg, #ffffff1a 1px, transparent 1px);   /* white-10 */ background-size: 48px 48px; background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(90% 90% at 100% 100%, #000 0%, transparent 75%); mask-image: radial-gradient(90% 90% at 100% 100%, #000 0%, transparent 75%); }
+.auth__logo { position: absolute; top: 48px; left: 48px; width: auto; height: 40px; display: block; }   /* Elevate: logo 48 in from the corner, 40 tall */
 .auth__head h1 { margin: 0; font-size: 36px; line-height: 48px; font-weight: 700; color: var(--text-heading); }
 .auth__head p { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--text-body-light); }
 .auth__fields { display: flex; flex-direction: column; gap: 16px; }
@@ -716,6 +721,7 @@ html:has(.dscrim, .scrim, .pv-scrim) { overflow: hidden; }
 .alink:disabled { color: var(--text-disabled); cursor: default; text-decoration: none; }
 .btn--block { width: 100%; min-width: 0; }
 .btn--brand:disabled { background: var(--surface-primary); cursor: progress; }
+.auth .btn--primary:disabled { background: var(--surface-foreground); box-shadow: none; cursor: progress; }   /* auth CTA is Primary (black, blue on hover) since 17 Dec, as Bragg Elevate's sign-in button */
 .spin { width: 20px; height: 20px; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); border-top-color: #ffffff; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
@@ -2603,13 +2609,13 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
           afield("user", "Username or email", "text", { ph: "you@operator.com", ac: "username" }) +
           afield("pw", "Password", "password", { ph: "Enter password", ac: "current-password" }) +
           acheck("keep", "Keep me logged in") +
-        '</div><div class="auth__actions"><button type="submit" class="btn btn--brand btn--block" data-fk="a-submit"' + (A.busy ? ' disabled aria-busy="true"' : '') + '>' + (A.busy ? '<span class="spin" aria-hidden="true"></span><span>logging you in</span>' : '<span>log in</span>') + '</button>' +
+        '</div><div class="auth__actions"><button type="submit" class="btn btn--primary btn--block" data-fk="a-submit"' + (A.busy ? ' disabled aria-busy="true"' : '') + '>' + (A.busy ? '<span class="spin" aria-hidden="true"></span><span>logging you in</span>' : '<span>log in</span>') + '</button>' +
         '<div class="auth__links"><button type="button" class="alink" data-action="a-go" data-v="reset" data-fk="a-forgot"' + (A.busy ? ' disabled' : '') + '>Forgot password?</button><button type="button" class="alink" data-action="a-go" data-v="create" data-fk="a-create"' + (A.busy ? ' disabled' : '') + '>Create an account</button></div></div></form>';
       note = '<b>Prototype:</b> any username and password log you in. Use the password “wrong” to see the error.';
     } else if (A.screen === "reset") {
       body = '<form class="auth__form" data-form="reset" novalidate>' + ahead("reset password", "Enter your username or email and we’ll send you a reset link") +
         '<div class="auth__fields">' + afield("user", "Username or email", "text", { ph: "you@operator.com", ac: "username" }) + '</div>' +
-        '<div class="auth__actions"><button type="submit" class="btn btn--brand btn--block" data-fk="a-submit"><span>send reset link</span></button>' +
+        '<div class="auth__actions"><button type="submit" class="btn btn--primary btn--block" data-fk="a-submit"><span>send reset link</span></button>' +
         '<div class="auth__links"><button type="button" class="alink" data-action="a-go" data-v="login" data-fk="a-back">Back to log in</button><button type="button" class="alink" data-action="a-go" data-v="create" data-fk="a-create">Create an account</button></div></div></form>';
     } else if (A.screen === "reset-sent") {
       body = '<div class="auth__form">' + ahead("check your inbox", "The link works once") +
@@ -2628,7 +2634,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
           afield("region", "Region", "select") +
           acheck("consent", 'I consent to my details being processed so Bragg can set up Client Area access, as described in the <a href="#" data-action="a-privacy">Privacy policy</a>.', A.err.consent) +
           acheck("news", "Email me product and release news.") +
-        '</div><div class="auth__actions"><button type="submit" class="btn btn--brand btn--block" data-fk="a-submit"><span>create account</span></button>' +
+        '</div><div class="auth__actions"><button type="submit" class="btn btn--primary btn--block" data-fk="a-submit"><span>create account</span></button>' +
         '<div class="auth__links"><button type="button" class="alink" data-action="a-go" data-v="login" data-fk="a-back">Already have an account? Log in</button></div></div></form>';
     } else {
       body = '<div class="auth__form">' + ahead("request sent", "Nothing else to do for now") +
