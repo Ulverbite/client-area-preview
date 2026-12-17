@@ -1519,11 +1519,14 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   var DASH_STEP = 344, DASH_SLIDE_MS = 6000;
   S.dash = { slide: 0, el: 0, stopped: false, market: null, bh: 0 };
   // Markets: the header's choice A to Z by display name (brief, 14 Dec); with none chosen, Malta (MGA). Markets with 0 upcoming stay listed.
-  function dashMarkets() {
-    if (!S.global.size) return [JMAP.MT];
-    return orderedJur(S.global).slice().sort(function (a, b) { return a.name.localeCompare(b.name, "en"); });
-  }
-  function dashMarket() { var ms = dashMarkets(), ids = ms.map(function (j) { return j.id; }); return S.dash.market && ids.indexOf(S.dash.market) > -1 ? S.dash.market : ids[0]; }
+  // One saved "current market" per user, shared with the Roadmap (17 Dec): switching on either page switches both, and it's kept across log-ins.
+  var MKEY = "bca-proto-market";
+  try { S.rm.market = localStorage.getItem(MKEY) || null; } catch (e) {}
+  function setMarket(v) { S.rm.market = v; try { if (v) localStorage.setItem(MKEY, v); else localStorage.removeItem(MKEY); } catch (e) {} }
+  // Markets: the header's choice in the picker's order (Malta first, Finland last), as on the Roadmap; with none chosen, Malta (MGA). Markets with 0 upcoming stay listed.
+  function dashMarkets() { return S.global.size ? orderedJur(S.global) : [JMAP.MT]; }
+  // The shared market if it's listed here, else Malta if listed, else the first: the Roadmap's rule. A fallback never overwrites the saved choice.
+  function dashMarket() { var ids = dashMarkets().map(function (j) { return j.id; }); return S.rm.market && ids.indexOf(S.rm.market) > -1 ? S.rm.market : ids.indexOf("MT") > -1 ? "MT" : ids[0]; }
   function dashUpcoming(m, all) {   // one entry per game, its first release in m from today on, earliest first
     var seen = {}, out = [];
     all.forEach(function (e) { if (e.m === m && upcoming(e) && !seen[e.g.code]) { seen[e.g.code] = 1; out.push(e); } });
@@ -2549,8 +2552,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
   function applyGlobal(next) {
     S.global = next; saveGlobal(); S.cp.showAll = false;
     var notes = [];
-    S.dash.market = null; S.dash.bh = 0;
-    if (S.screen === "dashboard") notes.push(next.size ? "Dashboard updated for your " + (next.size > 1 ? next.size + " jurisdictions" : "jurisdiction") + ". Showing " + JMAP[dashMarket()].name + " first." : "Dashboard updated: no jurisdictions chosen, so Malta (MGA) is shown by default.");
+    S.dash.bh = 0;   // the shared market is kept; if it left the set, both pages fall back to Malta or the first market
+    if (S.screen === "dashboard") notes.push(next.size ? "Dashboard updated for your " + (next.size > 1 ? next.size + " jurisdictions" : "jurisdiction") + ". Showing " + JMAP[dashMarket()].name + "." : "Dashboard updated: no jurisdictions chosen, so Malta (MGA) is shown by default.");
     // a Library filter value that is no longer one of your jurisdictions is cleared, so the view never holds a stale selection
     if (next.size) {
       var dropped = Array.from(S.f.jur).filter(function (id) { return !next.has(id); });
@@ -2705,8 +2708,8 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       case "dash-dot": dashDot(+v, false); return;
       case "dash-car": dashDot((S.dash.slide + (+v) + DASH_BANNERS.length) % DASH_BANNERS.length, false); return;
       case "dash-bh": dashBh(+v); return;
-      case "dash-market": if (S.dash.market !== v) { S.dash.market = v; render(); focusFk("dmc-" + v); } return;
-      case "dash-roadmap": e.preventDefault(); S.rm.market = dashMarket(); location.hash = "roadmap"; return;
+      case "dash-market": if (dashMarket() !== v) { setMarket(v); render(); focusFk("dmc-" + v); } return;
+      case "dash-roadmap": e.preventDefault(); location.hash = "roadmap"; return;   // the Roadmap opens on the shared market
       case "gs-scope": S.gs.scope = S.gs.scope === v ? "all" : v; S.gs.active = 0; gsRefresh(); gsFocus(); return;
       case "gs-clear": gsType(""); gsFocus(); return;
       case "gs-recent": gsType(v); gsFocus(); return;
@@ -2755,7 +2758,7 @@ mark.cp-hit { background: var(--surface-primary-weak); color: inherit; font-weig
       case "log-out": S.authed = false; saveAuth(false); S.auth = newAuth("login"); S.modal = null; S.drawer = null; S.selected.clear(); S.scope.clear(); S.toast = null; render(); var lh = document.getElementById("auth-title"); if (lh) lh.focus(); return;
       case "view": S.view = v; break;
       case "rm-view": S.rm.pop = null; S.rm.view = v; render(); focusFk("rvs-" + v); return;
-      case "rm-market": S.rm.pop = null; if (S.rm.view === "calendar") { S.rm.cal = v; if (v !== "ALL") S.rm.market = v; } else S.rm.market = v; render(); focusFk("rmc-" + v); return;
+      case "rm-market": S.rm.pop = null; if (S.rm.view === "calendar") { S.rm.cal = v; if (v !== "ALL") setMarket(v); } else setMarket(v); render(); focusFk("rmc-" + v); return;
       case "rm-month": S.rm.pop = null; S.rm.open.clear(); var cm = S.rm.month || new Date(TODAY.getFullYear(), TODAY.getMonth(), 1); S.rm.month = v === "today" ? null : new Date(cm.getFullYear(), cm.getMonth() + Number(v), 1); render(); focusFk(v === "today" ? "cal-next" : v === "-1" ? "cal-prev" : "cal-next"); return;
       case "rm-more": toggle(S.rm.open, v); render(); focusFk("more-" + v); return;
       case "rm-pop": var was = S.rm.pop === v; S.rm.pop = was ? null : v; render(); focusFk(was ? "cev-" + v.replace("|", "-") : "rpop-open"); return;
